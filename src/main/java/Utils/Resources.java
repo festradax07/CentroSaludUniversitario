@@ -24,13 +24,17 @@ public class Resources {
 
     @PostConstruct
     void init() {
-        // Por defecto vale lo de persistence.xml; DB_URL permite apuntar a otra base (por ejemplo, en Docker).
+        // Por defecto vale lo de persistence.xml; estas variables permiten usar otra base (por ejemplo, en Docker).
         Map<String, String> props = new HashMap<>();
-        String url = System.getenv("DB_URL");
-        if (url != null && !url.isBlank()) {
-            props.put("jakarta.persistence.jdbc.url", url);
-        }
+        reemplazar(props, "jakarta.persistence.jdbc.url", "DB_URL");
+        reemplazar(props, "jakarta.persistence.jdbc.user", "DB_USER");
+        reemplazar(props, "jakarta.persistence.jdbc.password", "DB_PASSWORD");
         emf = Persistence.createEntityManagerFactory("UNLP_PU", props);
+    }
+
+    private static void reemplazar(Map<String, String> props, String propiedad, String variable) {
+        String valor = System.getenv(variable);
+        if (valor != null && !valor.isBlank()) props.put(propiedad, valor);
     }
 
     @Produces

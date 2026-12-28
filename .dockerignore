@@ -1,0 +1,11 @@
+.git
+.claude
+.env
+target
+out
+docs
+**/node_modules
+front-end-csu/dist
+front-end-csu/.angular
+# Tienen datos personales: no deben quedar dentro de la imagen
+**/*.csv

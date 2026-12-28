@@ -17,6 +17,7 @@ Cada archivo explica una decisión: qué problema había, qué se eligió, qué 
 | [0011](0011-importar-encuestas-por-campania.md) | Importar encuestas por campaña | Aceptado |
 | [0012](0012-login-con-jwt.md) | Login con JWT y permisos por rol | Aceptado |
 | [0013](0013-datos-personales-de-las-encuestas.md) | Sacar del repositorio los datos personales de las encuestas | Propuesto |
+| [0014](0014-front-y-api-en-el-mismo-tomcat.md) | Front y API en el mismo Tomcat | Implementado, a revisar por el equipo |
 
 ## Estados
 

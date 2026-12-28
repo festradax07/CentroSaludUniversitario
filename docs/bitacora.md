@@ -14,8 +14,21 @@ Registro de lo que se descubre y lo que se implementa, con lo más nuevo arriba.
 | Front del Personal de Salud | Parcial | Solo ve campañas y jornadas |
 | Mapa, tablas, gráficos y reportes | Pendiente | Todo |
 | Referente y Visitante | Pendiente | Solo existe el rol Referente |
-| README, Docker y servlet de pruebas | Pendiente | Todo |
+| README y Docker | Funciona | HTTPS para usarlo desde otras máquinas ([ADR 0014](adr/0014-front-y-api-en-el-mismo-tomcat.md)) |
+| Servlet de pruebas | Pendiente | Todo |
 | Pruebas automáticas | Parcial | Hay dos archivos de pruebas del front, sin ejecutar; el backend no tiene |
+
+## 2026-12-28: README y Docker
+
+- La base, la API y el front se levantan con `docker compose up -d --build --wait` ([README](../README.md), [ADR 0014](adr/0014-front-y-api-en-el-mismo-tomcat.md)).
+- El usuario y la contraseña de la base se pueden cambiar con `DB_USER` y `DB_PASSWORD`.
+- `ng serve` ahora usa la API del puerto 8088, el de Docker; antes usaba el 8080.
+
+**Descubrimiento:** en el `RewriteValve` de Tomcat, la condición `-f` necesita `REQUEST_PATH`. Con `REQUEST_FILENAME`, los `.js` también devolvían `index.html` y la pantalla quedaba en blanco.
+
+**Cómo se verificó:** desde una base vacía, con el mismo recorrido en Firefox de la entrada anterior. Los datos siguen después de `down` y `up`, y la imagen no contiene los CSV.
+
+**Próximo paso:** tabla filtrada, mapa y gráficos para Personal de Salud.
 
 ## 2026-12-28: login y front nuevo
 
@@ -46,11 +59,6 @@ Con el WAR en Tomcat, una base MySQL temporal y el front compilado, usado desde 
 - Personal de Salud ve las campañas sin las acciones de administración.
 
 Las pruebas unitarias del front compilan, pero no se ejecutaron porque necesitan Chrome.
-
-### Próximos pasos
-
-1. README y Docker para levantar todo con un comando.
-2. Tabla filtrada, mapa y gráficos para Personal de Salud.
 
 ## 2026-12-28: importación de encuestas
 

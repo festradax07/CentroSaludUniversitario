@@ -1,3 +1,3 @@
 export const environment = {
-  apiUrl: 'http://localhost:8080/csu/api',
+  apiUrl: 'http://localhost:8088/csu/api',
 };

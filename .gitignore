@@ -52,4 +52,5 @@ yarn-error.log*
 
 # 🔒 Entornos (por si los usás)
 /.env
-.env.* 
+.env.*
+!.env.ejemplo
