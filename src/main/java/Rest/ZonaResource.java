@@ -42,7 +42,7 @@ public class ZonaResource {
                                     value = """
                                     {
                                       "nombre": "Zona Norte",
-                                      "geoPoint": [
+                                      "polygon": [
                                         { "latitud": -34.6037, "longitud": -58.3816 },
                                         { "latitud": -34.6048, "longitud": -58.3827 }
                                       ],
@@ -120,7 +120,7 @@ public class ZonaResource {
     }
 
     @PUT
-    @Path("/id/{id}")
+    @Path("/{id}")
     @Operation(
             summary = "Actualizar zona",
             description = "Actualiza los datos de una zona existente.",
@@ -135,7 +135,7 @@ public class ZonaResource {
                                     value = """
                                     {
                                       "nombre": "Zona Centro",
-                                      "geoPoint": [
+                                      "polygon": [
                                         { "latitud": -34.6037, "longitud": -58.3816 },
                                         { "latitud": -34.6050, "longitud": -58.3840 }
                                       ],

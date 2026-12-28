@@ -1,14 +1,16 @@
 package Servicios.Negocio;
 
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.transaction.Transactional;
 import Modelo.Zona;
 import Persistencia.ZonaDao;
-import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.NotFoundException;
 
 import java.util.List;
 
 @RequestScoped
+@Transactional
 public class ZonaService {
     @Inject
     private ZonaDao zonaDao;
@@ -25,6 +27,7 @@ public class ZonaService {
         return zonaDao.findAll();
     }
     public void actualizarZona(Zona zona) {
+        buscarZonaPorId(zona.getId()); // 404 si no existe
         zonaDao.update(zona);
     }
     public void eliminarZonaPorId(Long id) {

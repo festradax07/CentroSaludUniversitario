@@ -1,4 +1,3 @@
-
 package Utils.ETL;
 
 import Modelo.EncuestaPersona;
@@ -6,7 +5,6 @@ import com.opencsv.CSVReader;
 import com.opencsv.bean.CsvToBean;
 import com.opencsv.bean.CsvToBeanBuilder;
 
-import java.io.FileReader;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +13,7 @@ public class ExtractorEncuestaPersonas implements Extractor<List<EncuestaPersona
 
     @Override
     public List<EncuestaPersona> extract(String path) throws IllegalArgumentException {
-        try (Reader reader = new FileReader(path)) {
+        try (Reader reader = LectorCSV.abrir(path)) {
             CsvToBean<EncuestaPersona> csvToBean = new CsvToBeanBuilder<EncuestaPersona>(reader)
                     .withType(EncuestaPersona.class)
                     .withIgnoreLeadingWhiteSpace(true)
@@ -25,9 +23,6 @@ public class ExtractorEncuestaPersonas implements Extractor<List<EncuestaPersona
                     .build();
 
             List<EncuestaPersona> personas = csvToBean.parse();
-            for(EncuestaPersona encuesta : personas) {
-                System.out.println("EncuestaPersona: " + encuesta);
-            }
             // Check if there were any parse errors
             if (!csvToBean.getCapturedExceptions().isEmpty()) {
                 StringBuilder errorMsg = new StringBuilder("Errores al procesar el CSV:\n");
@@ -43,8 +38,5 @@ public class ExtractorEncuestaPersonas implements Extractor<List<EncuestaPersona
             throw new IllegalArgumentException("Error al extraer EncuestaPersonas desde el archivo: " + path
                     + "\nDetalle: " + e.getMessage(), e);
         }
-    }
-    private void printEncuestaPersona(EncuestaPersona encuesta) {
-        System.out.println("EncuestaPersona: " + encuesta);
     }
 }

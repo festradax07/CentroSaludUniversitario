@@ -1,5 +1,6 @@
 package Dtos.Usuario;
 
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,6 +15,7 @@ public record CreateUsuarioRequestDTO(
         @NotBlank @Size(min = 3, max = 30) String username,
         @NotBlank @Size(min = 8) String password,
         @NotBlank @Email String email,
-        @NotBlank String rol,   // "ADMIN" | "SALUD" | "VISITANTE"
+        @NotBlank @Pattern(regexp = "ADMIN|SALUD|REFERENTE|VISITANTE", message = "Rol no válido") String rol,
+        Long organizacionSocialId,   // obligatorio si el rol es REFERENTE
         Long matricula          // opcional
 ) {}

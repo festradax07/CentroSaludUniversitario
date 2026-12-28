@@ -18,7 +18,7 @@ public class Zona {
     @Column(nullable = false)
     private String nombre;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "barrio_id", nullable = false)
     private Barrio barrio;
 

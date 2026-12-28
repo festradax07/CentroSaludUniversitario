@@ -1,15 +1,19 @@
 package Dtos.Campania;
 
+import Dtos.Jornada.DetailJornadaResponseDTO;
+import Dtos.ReferenciaDTO;
+
 import java.time.LocalDate;
+import java.util.List;
 
 public record DetailCampaniaResponseDTO(
-
         Long id,
         String nombre,
         Boolean activa,
         LocalDate fechaInicio,
         LocalDate fechaFin,
-        String organizacionNombre,
-        String zonaNombre,
-        Long version
-){}
+        ReferenciaDTO barrio,
+        ReferenciaDTO organizacionSocial,
+        List<ReferenciaDTO> encuestadores,
+        List<DetailJornadaResponseDTO> jornadas
+) {}

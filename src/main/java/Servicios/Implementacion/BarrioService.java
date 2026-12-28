@@ -1,5 +1,7 @@
 package Servicios.Implementacion;
 
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.transaction.Transactional;
 import Modelo.Barrio;
 import Persistencia.BarrioDao;
 import jakarta.inject.Inject;
@@ -7,6 +9,8 @@ import jakarta.ws.rs.NotFoundException;
 
 import java.util.List;
 
+@RequestScoped
+@Transactional
 public class BarrioService {
     @Inject
     private BarrioDao barrioDao;
@@ -31,6 +35,7 @@ public class BarrioService {
 
 
     public void actualizarBarrio(Barrio barrio) {
+        buscarPorId(barrio.getId()); // 404 si no existe
         barrioDao.update(barrio);
     }
 

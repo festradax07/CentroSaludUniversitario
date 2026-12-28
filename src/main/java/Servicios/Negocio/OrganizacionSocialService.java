@@ -1,5 +1,7 @@
 package Servicios.Negocio;
 
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.transaction.Transactional;
 import Modelo.OrganizacionSocial;
 import Persistencia.OrganizacionSocialDao;
 import Persistencia.OrganizacionSocialDaoImpl;
@@ -9,6 +11,8 @@ import jakarta.ws.rs.NotFoundException;
 
 import java.util.List;
 //final no es compatible con inject, ya que utiliza la reflexión en runtime, cosa que es contraria a final, donde ya debe estár inicializada o añadida en el constructor.
+@RequestScoped
+@Transactional
 public class OrganizacionSocialService {
     @Inject
     private OrganizacionSocialDao organizacionDao;

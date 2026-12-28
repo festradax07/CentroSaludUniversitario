@@ -6,6 +6,7 @@ import Dtos.Usuario.DetailUsuarioResponseDTO;
 
 import Dtos.Usuario.ListUsuarioResponseDTO;
 import Dtos.Usuario.UpdateUsuarioRequestDTO;
+import Dtos.ReferenciaDTO;
 import Modelo.Roles;
 import Modelo.Usuario;
 
@@ -46,7 +47,9 @@ public final class UsuarioMapper {
         return new DetailUsuarioResponseDTO(
                 u.getId(), u.getNombre(), u.getApellido(), u.getDni(), u.getTelefono(),
                 u.getUsername(), u.getEmail(), u.isEnabled(), u.getRol().name(),
-                u.getMatricula()
+                u.getMatricula(),
+                u.getOrganizacionSocial() == null ? null
+                        : new ReferenciaDTO(u.getOrganizacionSocial().getId(), u.getOrganizacionSocial().getNombre())
         );
     }
 

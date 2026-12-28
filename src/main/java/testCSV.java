@@ -13,7 +13,7 @@ public class testCSV {
             String secondaryPath = resource2.getPath();
             resource = null;
             resource2 = null;
-            CSVReader.runCSVReader(mainPath, secondaryPath);
+            System.out.println("Encuestas válidas: " + CSVReader.runCSVReader(mainPath, secondaryPath).size());
         }
     }
 }

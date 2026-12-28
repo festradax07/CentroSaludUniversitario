@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 @Schema(description = "Entidad base que representa una persona. Se extiende por otras entidades como Usuario o Encuestador.")
-public class Persona {
+public abstract class Persona {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

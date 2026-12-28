@@ -2,50 +2,16 @@ package Persistencia;
 
 import Dtos.Usuario.ListUsuarioResponseDTO;
 import Modelo.Usuario;
+import Utils.mappers.UsuarioMapper;
 import jakarta.enterprise.context.RequestScoped;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.NoResultException;
 
 import java.util.List;
 import java.util.Optional;
 
 @RequestScoped
-public class UsuarioDaoImpl implements UsuarioDao {
+public class UsuarioDaoImpl extends GenericDaoImpl<Usuario> implements UsuarioDao {
 
-    @Inject
-    private EntityManager em;
-    @Override
-    public void save(Usuario entity) { em.persist(entity); }
-
-    @Override
-    public Optional<Usuario> findById(Long id) {
-        return Optional.ofNullable(em.find(Usuario.class, id));
-    }
-
-    @Override
-    public List<Usuario> findAll() {
-        return em.createQuery("SELECT u FROM Usuario u", Usuario.class).getResultList();
-    }
-
-    @Override
-    public void update(Usuario entity) { em.merge(entity); }
-
-    @Override
-    public void delete(Usuario entity) { em.remove(em.contains(entity) ? entity : em.merge(entity)); }
-
-    @Override
-    public void deleteById(Long id) {
-        findById(id).ifPresent(this::delete);
-    }
-
-    @Override
-    public boolean existsById(Long id) {
-        Long c = em.createQuery("SELECT COUNT(u.id) FROM Usuario u WHERE u.id = :id", Long.class)
-                .setParameter("id", id)
-                .getSingleResult();
-        return c > 0;
-    }
+    public UsuarioDaoImpl() { super(Usuario.class); }
 
     @Override
     public Optional<Usuario> findByUsername(String username) {
@@ -121,30 +87,23 @@ public class UsuarioDaoImpl implements UsuarioDao {
 
     @Override
     public List<ListUsuarioResponseDTO> findPageToListDTO(String sort, String q, int offset, int size) {
-        // Sanitizá 'sort' contra SQL injection (whitelist de columnas)
+        // Lista blanca: el ORDER BY no admite parámetros y nunca se arma con lo que manda el cliente.
         String orderBy = switch (sort) {
             case "username" -> "u.username";
             case "email" -> "u.email";
-            case "createdAt" -> "u.createdAt";
             default -> "u.id";
         };
-
-        String base = """
-          SELECT new com.tu.paquete.dto.ListUsuarioDTO(
-              u.id, u.username, u.email, u.rol, u.enabled, u.createdAt
-          )
-          FROM Usuario u
-          WHERE (:q IS NULL OR :q = '' OR
-                 LOWER(u.username) LIKE LOWER(CONCAT('%', :q, '%')) OR
-                 LOWER(u.email) LIKE LOWER(CONCAT('%', :q, '%')))
-          ORDER BY %s
-        """.formatted(orderBy);
-
-        return em.createQuery(base, ListUsuarioResponseDTO.class)
+        String jpql = """
+            SELECT u FROM Usuario u
+            WHERE (:q IS NULL OR :q = '' OR
+                   LOWER(u.username) LIKE LOWER(CONCAT('%', :q, '%')) OR
+                   LOWER(u.email) LIKE LOWER(CONCAT('%', :q, '%')))
+            ORDER BY\s""" + orderBy;
+        return em.createQuery(jpql, Usuario.class)
                 .setParameter("q", q)
                 .setFirstResult(offset)
                 .setMaxResults(size)
-                .getResultList();
+                .getResultList().stream().map(UsuarioMapper::toList).toList();
     }
 
     @Override

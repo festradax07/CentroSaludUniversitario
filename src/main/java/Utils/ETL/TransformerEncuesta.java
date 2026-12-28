@@ -27,24 +27,18 @@ public class TransformerEncuesta implements Transformer<List<Encuesta>, List<Enc
     @Override
     public List<Encuesta> transform(List<Encuesta> input) {
         input = borrarEncuestasInvalidas(input);
-        System.out.println("\n=== Iniciando Transformación ===");
 
         Map<String, List<EncuestaPersona>> personas = new TransformerEncuestaPersonas()
                 .transform(new ExtractorEncuestaPersonas().extract(path));
 
-        System.out.println("Total de mapeos de personas: " + personas.size());
-        System.out.println("UUIDs disponibles en el mapa: " + personas.keySet());
 
         for(Encuesta encuesta : input) {
             String uuid = encuesta.getUuidApi();
-            System.out.println("\nProcesando encuesta con UUID: " + uuid);
 
             List<EncuestaPersona> encuestaPersonas = personas.get(uuid);
             if (encuestaPersonas != null) {
-                System.out.println("Encontradas " + encuestaPersonas.size() + " personas para UUID: " + uuid);
                 encuesta.setPersonas(encuestaPersonas);
             } else {
-                System.out.println("No se encontraron personas para UUID: " + uuid);
                 encuesta.setPersonas(new ArrayList<>());
             }
         }
@@ -56,11 +50,8 @@ public class TransformerEncuesta implements Transformer<List<Encuesta>, List<Enc
         for (Encuesta encuesta : input) {
             if (encuesta.getTipoVivienda() != null && !encuesta.getUuidApi().isEmpty()) {
                 validas.add(encuesta);
-            } else {
-                System.out.println("Encuesta inválida detectada y eliminada: " + encuesta);
             }
         }
-        System.out.println(validas.size());
         return validas;
     }
 

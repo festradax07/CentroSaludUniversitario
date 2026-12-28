@@ -8,7 +8,11 @@ import java.util.List;
 public class LoaderEncuesta implements Loader<List<Encuesta>>{
 
 
-    private EncuestaService encuestaService;
+    private final EncuestaService encuestaService;
+
+    public LoaderEncuesta(EncuestaService encuestaService) {
+        this.encuestaService = encuestaService;
+    }
 
     @Override
     public void load(List<Encuesta> data) {

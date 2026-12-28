@@ -1,5 +1,8 @@
 package Modelo;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.json.bind.annotation.JsonbTransient;
 import jakarta.persistence.*;
@@ -17,7 +20,8 @@ public class Jornada {
     @Schema(description = "ID único de la jornada", example = "1", accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "campania_id", nullable = false)
     @Schema(description = "Campaña asociada a la jornada. Solo se necesita el ID al crear.", implementation = Campania.class)
     @JsonbTransient
     private Campania campania;
@@ -31,6 +35,19 @@ public class Jornada {
     @Schema(description = "Fecha de la jornada", example = "2025-07-15", required = true)
     private LocalDate fecha;
 
+    @ManyToMany
+    @JoinTable(name = "jornada_zona",
+            joinColumns = @JoinColumn(name = "jornada_id"),
+            inverseJoinColumns = @JoinColumn(name = "zona_id"))
+    private Set<Zona> zonas = new LinkedHashSet<>();
+
+    @ManyToMany
+    @JoinTable(name = "jornada_encuestador",
+            joinColumns = @JoinColumn(name = "jornada_id"),
+            inverseJoinColumns = @JoinColumn(name = "encuestador_id"))
+    private Set<Encuestador> encuestadores = new LinkedHashSet<>();
+
+    @JsonbTransient
     @OneToMany(mappedBy = "jornada", cascade = CascadeType.ALL)
     @Schema(description = "Lista de encuestas realizadas durante la jornada. Solo se gestiona internamente.")
     private List<Encuesta> encuestas = new ArrayList<>();
@@ -93,5 +110,16 @@ public class Jornada {
     }
     public void setEncuestas(List<Encuesta> encuestas) {
         this.encuestas = encuestas;
+    }
+
+    public Set<Zona> getZonas() { return zonas; }
+    public void setZonas(Set<Zona> zonas) { this.zonas = zonas; }
+
+    public Set<Encuestador> getEncuestadores() { return encuestadores; }
+    public void setEncuestadores(Set<Encuestador> encuestadores) { this.encuestadores = encuestadores; }
+
+    public void addEncuesta(Encuesta encuesta) {
+        encuestas.add(encuesta);
+        encuesta.setJornada(this);
     }
 }

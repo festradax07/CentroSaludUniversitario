@@ -76,15 +76,8 @@ public class BarrioResource {
                                     value = """
                         {
                           "nombre": "Barrio Parque",
-                          "zonas": [
-                            {
-                              "nombre": "Zona A",
-                              "geoPoint": [
-                                { "latitud": -34.6037, "longitud": -58.3816 },
-                                { "latitud": -34.6040, "longitud": -58.3820 }
-                              ]
-                            }
-                          ]
+                          "ubicacion": { "latitud": -34.88, "longitud": -57.88 },
+                          "informacionInteres": "Cerca del Centro de Salud"
                         }
                         """
                             )
@@ -96,7 +89,6 @@ public class BarrioResource {
     )
     public Response crear(Barrio barrio) {
         barrioService.crearBarrio(barrio);
-        System.out.println("Barrio creado: " + barrio.getNombre());
         return Response.status(Response.Status.CREATED).build();
     }
 
@@ -116,14 +108,8 @@ public class BarrioResource {
                                     value = """
                         {
                           "nombre": "Barrio Parque Renovado",
-                          "zonas": [
-                            {
-                              "nombre": "Zona B",
-                              "geoPoint": [
-                                { "latitud": -34.6050, "longitud": -58.3825 }
-                              ]
-                            }
-                          ]
+                          "ubicacion": { "latitud": -34.88, "longitud": -57.88 },
+                          "informacionInteres": "Cerca del Centro de Salud"
                         }
                         """
                             )

@@ -1,5 +1,7 @@
 package Servicios.Implementacion;
 
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.transaction.Transactional;
 import Modelo.Encuesta;
 import Persistencia.EncuestaDao;
 import Utils.Enums.AtencionSalud;
@@ -10,6 +12,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+@RequestScoped
+@Transactional
 public class EncuestaService {
     @Inject
     private EncuestaDao encuestaDao;

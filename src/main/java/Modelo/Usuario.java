@@ -1,19 +1,12 @@
 package Modelo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.json.bind.annotation.JsonbTransient;
 import jakarta.persistence.*;
 
-import java.util.List;
 
 @Schema(description = "Usuario del sistema con credenciales, rol y datos personales.")
 @Entity
 public class Usuario extends Persona {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Schema(description = "ID único del usuario", example = "1")
-    private Long id;
 
     @Column(nullable = false, unique = true)
     @Schema(description = "Nombre de usuario único", example = "ludmi123", required = true)
@@ -37,10 +30,10 @@ public class Usuario extends Persona {
     @Schema(description = "Matrícula profesional si aplica (solo para usuarios con rol SALUD)", example = "32165")
     private Long matricula;
 
-    @Transient
-    @JsonbTransient
-    @Schema(hidden = true) // No lo mostramos en la documentación Swagger
-    private List<Filtro> filtros;
+    @ManyToOne
+    @JoinColumn(name = "organizacion_social_id")
+    @Schema(description = "Organización a la que representa (solo para usuarios con rol REFERENTE)")
+    private OrganizacionSocial organizacionSocial;
 
     public Usuario() {}
 
@@ -51,13 +44,7 @@ public class Usuario extends Persona {
         this.email = email;
         this.enabled = false;
         this.matricula = matricula;
-        this.filtros = filtros;
-        switch (rolEnString) {
-            case "ADMIN" -> this.rol = Roles.ADMIN;
-            case "SALUD" -> this.rol = Roles.SALUD;
-            case "VISITANTE" -> this.rol = Roles.VISITANTE;
-            default -> throw new IllegalArgumentException("Rol no válido: " + rolEnString);
-        }
+        this.rol = Roles.valueOf(rolEnString);
     }
 
     // Getters y setters ↓↓↓
@@ -80,14 +67,8 @@ public class Usuario extends Persona {
     public Long getMatricula() { return matricula; }
     public void setMatricula(Long matricula) { this.matricula = matricula; }
 
-    public List<Filtro> getFiltros() { return filtros; }
-    public void setFiltros(List<Filtro> filtros) { this.filtros = filtros; }
+    public OrganizacionSocial getOrganizacionSocial() { return organizacionSocial; }
+    public void setOrganizacionSocial(OrganizacionSocial organizacionSocial) { this.organizacionSocial = organizacionSocial; }
 
     public Boolean getApprobed() { return enabled; }
-
-    @Override
-    public Long getId() { return id; }
-
-    @Override
-    public void setId(Long id) { this.id = id; }
 }

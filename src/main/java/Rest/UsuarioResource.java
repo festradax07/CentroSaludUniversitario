@@ -77,7 +77,7 @@ public class UsuarioResource {
     public Response habilitar(@PathParam("id") Long id) {
         // Record con todos los campos → pasamos null salvo enabled=true
         UpdateUsuarioRequestDTO dto = new UpdateUsuarioRequestDTO(
-                null, null, null, null, null, null, Boolean.TRUE, null, null, null
+                null, null, null, null, null, null, Boolean.TRUE, null, null, null, null
         );
         usuarioService.actualizar(id, dto);
         return Response.noContent().build(); // 204
@@ -89,7 +89,7 @@ public class UsuarioResource {
     @io.swagger.v3.oas.annotations.Operation(summary = "Deshabilitar usuario")
     public Response deshabilitar(@PathParam("id") Long id) {
         UpdateUsuarioRequestDTO dto = new UpdateUsuarioRequestDTO(
-                null, null, null, null, null, null, Boolean.FALSE, null, null, null
+                null, null, null, null, null, null, Boolean.FALSE, null, null, null, null
         );
         usuarioService.actualizar(id, dto);
         return Response.noContent().build(); // 204

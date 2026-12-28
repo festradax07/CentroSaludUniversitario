@@ -3,11 +3,12 @@ package Servicios.Implementacion;
 import Dtos.Usuario.*;
 import Modelo.Roles;
 import Modelo.Usuario;
+import Persistencia.OrganizacionSocialDao;
 import Persistencia.UsuarioDao;
 import Servicios.Negocio.IUsuarioService;
 import Utils.Session.PasswordService;
 import Utils.mappers.UsuarioMapper;
-import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
@@ -17,10 +18,12 @@ import jakarta.ws.rs.WebApplicationException;
 import java.util.List;
 import java.util.Optional;
 
-@ApplicationScoped
+@RequestScoped
+@Transactional
 public class UsuarioService implements IUsuarioService {
 
     @Inject UsuarioDao usuarioDao;
+    @Inject OrganizacionSocialDao organizacionDao;
     @Inject
     PasswordService passwordService; // bcrypt (at.favre)
 
@@ -46,7 +49,6 @@ public class UsuarioService implements IUsuarioService {
     }
 
     @Override
-    @Transactional
     public Long crear(CreateUsuarioRequestDTO dto) {
         // 409 por unicidad
         if (usuarioDao.existsByEmail(dto.email())) {
@@ -56,7 +58,12 @@ public class UsuarioService implements IUsuarioService {
             throw new WebApplicationException("El username ya está registrado", 409);
         }
 
+        if (usuarioDao.existsByDni(dto.dni())) {
+            throw new WebApplicationException("Ya hay un usuario con ese DNI", 409);
+        }
+
         Usuario u = UsuarioMapper.fromCreate(dto);
+        asignarOrganizacion(u, dto.organizacionSocialId());
 
         // Defaults seguros por si vinieran nulos
         if (u.getRol() == null) u.setRol(Roles.VISITANTE);
@@ -72,7 +79,6 @@ public class UsuarioService implements IUsuarioService {
         return u.getId();
     }
 
-    @Transactional
     @Override
     public void actualizar(Long id, UpdateUsuarioRequestDTO dto) {
         Usuario u = usuarioDao.findById(id)
@@ -89,7 +95,11 @@ public class UsuarioService implements IUsuarioService {
         }
 
         // Merge parcial (no pisa con nulls)
+        if (dto.dni() != null && !dto.dni().equals(u.getDni()) && usuarioDao.existsByDni(dto.dni())) {
+            throw new WebApplicationException("Ya hay un usuario con ese DNI", 409);
+        }
         UsuarioMapper.merge(dto, u);
+        asignarOrganizacion(u, dto.organizacionSocialId());
 
         // Password opcional: si viene, validar + hash
         if (dto.password() != null && !dto.password().isBlank()) {
@@ -103,7 +113,6 @@ public class UsuarioService implements IUsuarioService {
     }
 
     @Override
-    @Transactional
     public void eliminar(Long id) {
         if (!usuarioDao.existsById(id)) {
             throw new NotFoundException("Usuario no encontrado");
@@ -120,5 +129,20 @@ public class UsuarioService implements IUsuarioService {
     @Override
     public boolean verificarPassword(Usuario u, char[] raw) {
         return passwordService.verify(u.getPassword(), raw);
+    }
+
+    /** Solo un REFERENTE representa a una organización, y para él es obligatoria. */
+    private void asignarOrganizacion(Usuario u, Long organizacionId) {
+        if (u.getRol() != Roles.REFERENTE) {
+            u.setOrganizacionSocial(null);
+            return;
+        }
+        if (organizacionId != null) {
+            u.setOrganizacionSocial(organizacionDao.findById(organizacionId)
+                    .orElseThrow(() -> new BadRequestException("No existe la organización social " + organizacionId)));
+        }
+        if (u.getOrganizacionSocial() == null) {
+            throw new BadRequestException("Un referente necesita una organización social");
+        }
     }
 }

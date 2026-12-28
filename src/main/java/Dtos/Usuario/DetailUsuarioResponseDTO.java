@@ -1,5 +1,7 @@
 package Dtos.Usuario;
 
+import Dtos.ReferenciaDTO;
+
 import java.time.Instant;
 
 // Detalle
@@ -13,5 +15,6 @@ public record DetailUsuarioResponseDTO(
         String email,
         Boolean enabled,
         String rol,
-        Long matricula
+        Long matricula,
+        ReferenciaDTO organizacionSocial
 ) {}

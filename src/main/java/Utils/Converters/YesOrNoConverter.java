@@ -11,8 +11,10 @@ public class YesOrNoConverter extends AbstractBeanField<Boolean, String> {
         String trimmedValue = value.trim().toLowerCase();
         if ("sí".equals(trimmedValue) || "si".equals(trimmedValue)) {
             return true;
-        } else if (("no".equalsIgnoreCase(trimmedValue)) || "no sabe o no contesta".equalsIgnoreCase(trimmedValue)) {
+        } else if ("no".equals(trimmedValue)) {
             return false;
+        } else if ("no sabe o no contesta".equals(trimmedValue)) {
+            return null; // Contarlo como "no" inflaría, por ejemplo, las viviendas sin agua potable
         } else {
             throw new IllegalArgumentException("Valor no reconocido: " + value);
         }

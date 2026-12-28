@@ -3,19 +3,26 @@ package Modelo;
 import Utils.Converters.*;
 import Utils.Enums.*;
 import com.opencsv.bean.CsvBindByName;
-import com.opencsv.bean.CsvBindByNames;
-import com.opencsv.bean.CsvBindByPosition;
 import com.opencsv.bean.CsvCustomBindByName;
+import jakarta.json.bind.annotation.JsonbTransient;
 import jakarta.persistence.*;
 
 import java.util.*;
 
-
+/**
+ * Encuesta de una vivienda. Las columnas del CSV se enlazan SIEMPRE por nombre: si se mezcla con
+ * @CsvBindByPosition, OpenCSV usa solo las posiciones e ignora los nombres sin avisar.
+ */
 @Entity
 public class Encuesta {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** Identificador de Epicollect. Es único para no importar dos veces la misma encuesta. */
+    @Column(unique = true)
+    @CsvCustomBindByName(column = "ec5_uuid", converter = OwnerUuidConverter.class)
+    private String uuidApi;
 
     @CsvBindByName(column = "lat_1_Presione_actualiza")
     private transient double latitud;
@@ -25,50 +32,68 @@ public class Encuesta {
 
     @Embedded
     private GeoPoint coordenadas;
+
     @CsvCustomBindByName(column = "created_at", converter = IsoDateConverter.class)
     private Date fechaCreacion;
 
     @Enumerated(EnumType.STRING)
-    @CsvCustomBindByName(column ="37_25_Con_qu_materia", converter = TipoViviendaConverter.class)
+    @CsvCustomBindByName(column = "37_25_Con_qu_materia", converter = TipoViviendaConverter.class)
     private TipoVivienda tipoVivienda;
-    @CsvCustomBindByName(column = "38_26_Tiene_acceso_a",converter = YesOrNoConverter.class)
-    private Boolean accesoAgua;
-    @CsvCustomBindByName(column = "40_28_El_agua_que_se",converter = YesOrNoConverter.class)
-    private Boolean aguaPotable;
 
-    @Enumerated(EnumType.STRING)
-    @CsvCustomBindByName(column = "41_29_Tiene_conexin_e", converter = TipoConexionElectricaConverter.class)
-    private TipoConexionElectrica conexionElectrica;
+    @CsvCustomBindByName(column = "38_26_Tiene_acceso_a", converter = YesOrNoConverter.class)
+    private Boolean accesoAgua;
+
+    @CsvCustomBindByName(column = "40_28_El_agua_que_se", converter = YesOrNoConverter.class)
+    private Boolean aguaPotable;
 
     @ElementCollection(targetClass = TipoCalefaccion.class)
     @Enumerated(EnumType.STRING)
     @CsvCustomBindByName(column = "44_32_Cmo_es_la_cale", converter = CalefaccionConverter.class)
     private Set<TipoCalefaccion> calefaccion;
+
+    @Enumerated(EnumType.STRING)
+    @CsvCustomBindByName(column = "45_33_La_conexion_de", converter = TipoConexionElectricaConverter.class)
+    private TipoConexionElectrica conexionElectrica;
+
+    @Enumerated(EnumType.STRING)
     @CsvCustomBindByName(column = "47_35_Cuntos_ambient", converter = CantidadHabitacionesConverter.class)
     private CantidadHabitaciones cantidadHabitaciones;
+
+    @Enumerated(EnumType.STRING)
+    @CsvCustomBindByName(column = "49_37_Sumando_todos_", converter = NivelIngresosConverter.class)
+    private NivelIngresos ingresos;
+
     @CsvCustomBindByName(column = "50_38_En_esta_vivien", converter = YesOrNoConverter.class)
     private Boolean asistenciaAlimentaria;
 
-    @Enumerated(EnumType.STRING)
-    private NivelIngresos ingresos;
     @ElementCollection(targetClass = AtencionSalud.class)
     @Enumerated(EnumType.STRING)
+    @CsvCustomBindByName(column = "52_40_Ante_un_proble", converter = AtencionSaludConverter.class)
     private Set<AtencionSalud> atencionSalud;
-    @ElementCollection(targetClass = MetodoAnticonceptivo.class)
-    @Enumerated(EnumType.STRING)
-    private Set<MetodoAnticonceptivo> anticonceptivos;
+
     @ElementCollection(targetClass = AccesoMedicacion.class)
     @Enumerated(EnumType.STRING)
-    @CsvCustomBindByName(column = "acceso_medicacion", converter = AccesoMedicacionConverter.class)
+    @CsvCustomBindByName(column = "83_60_Cmo_consegus_l", converter = AccesoMedicacionConverter.class)
     private Set<AccesoMedicacion> accesoMedicacion;
+
+    @ElementCollection(targetClass = MetodoAnticonceptivo.class)
+    @Enumerated(EnumType.STRING)
+    @CsvCustomBindByName(column = "88_65_Qu_mtodo_antic", converter = MetodoAnticonceptivoConverter.class)
+    private Set<MetodoAnticonceptivo> anticonceptivos;
+
     @OneToMany(mappedBy = "encuesta", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<EncuestaPersona> personas = new ArrayList<>();
 
+    @JsonbTransient
     @ManyToOne
+    @JoinColumn(name = "jornada_id")
     private Jornada jornada;
-    @CsvBindByPosition(position = 0)
-    @CsvCustomBindByName(column = "ec5_uuid", converter = OwnerUuidConverter.class)
-    private String uuidApi;
+
+    /** Zona del barrio donde cae la vivienda, según sus coordenadas. Null si no se pudo ubicar. */
+    @JsonbTransient
+    @ManyToOne
+    @JoinColumn(name = "zona_id")
+    private Zona zona;
 
     public Encuesta() {}
 
@@ -285,5 +310,6 @@ public class Encuesta {
                 '}';
     }
 
+    public Zona getZona() { return zona; }
+    public void setZona(Zona zona) { this.zona = zona; }
 }
-

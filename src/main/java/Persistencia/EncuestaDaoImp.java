@@ -1,98 +1,25 @@
 package Persistencia;
 
+import jakarta.enterprise.context.RequestScoped;
 import Modelo.Encuesta;
 import Utils.Enums.AtencionSalud;
 import Utils.Enums.TipoVivienda;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 
 import java.util.Date;
 import java.util.List;
 
-import jakarta.persistence.EntityTransaction;
 
 import java.time.*;
 import java.util.*;
 
-public class EncuestaDaoImp implements EncuestaDao {
+@RequestScoped
+public class EncuestaDaoImp extends GenericDaoImpl<Encuesta> implements EncuestaDao {
 
-    @Inject
-    private EntityManager em;
-
-    @Override
-    public void save(Encuesta entity) {
-        EntityTransaction tx = em.getTransaction();
-        try {
-            tx.begin();
-            em.persist(entity);
-            tx.commit();
-        } catch (RuntimeException ex) {
-            if (tx.isActive()) tx.rollback();
-            throw ex;
-        }
-    }
+    public EncuestaDaoImp() { super(Encuesta.class); }
 
     @Override
     public void saveAll(List<Encuesta> entities) {
-        EntityTransaction tx = em.getTransaction();
-        try {
-            tx.begin();
-            int i = 0;
-            for (Encuesta e : entities) {
-                em.persist(e);
-                // batch simple para ETL
-                if (++i % 50 == 0) {
-                    em.flush();
-                    em.clear();
-                }
-            }
-            tx.commit();
-        } catch (RuntimeException ex) {
-            if (tx.isActive()) tx.rollback();
-            throw ex;
-        }
-    }
-
-    @Override
-    public Optional<Encuesta> findById(Long id) {
-        return Optional.ofNullable(em.find(Encuesta.class, id));
-    }
-
-    @Override
-    public List<Encuesta> findAll() {
-        return em.createQuery("SELECT e FROM Encuesta e ORDER BY e.fechaCreacion DESC", Encuesta.class)
-                .getResultList();
-    }
-
-    @Override
-    public void update(Encuesta entity) {
-        EntityTransaction tx = em.getTransaction();
-        try {
-            tx.begin();
-            em.merge(entity);
-            tx.commit();
-        } catch (RuntimeException ex) {
-            if (tx.isActive()) tx.rollback();
-            throw ex;
-        }
-    }
-
-    @Override
-    public void delete(Encuesta entity) {
-        EntityTransaction tx = em.getTransaction();
-        try {
-            tx.begin();
-            em.remove(em.contains(entity) ? entity : em.merge(entity));
-            tx.commit();
-        } catch (RuntimeException ex) {
-            if (tx.isActive()) tx.rollback();
-            throw ex;
-        }
-    }
-
-    @Override
-    public void deleteById(Long id) {
-        findById(id).ifPresent(this::delete);
+        entities.forEach(em::persist);
     }
 
     // -------- Adaptados a tu entidad --------
@@ -154,7 +81,7 @@ public class EncuestaDaoImp implements EncuestaDao {
 
     // Reemplazo de countByAccesoSalud(Boolean) por set membership real:
     @Override
-    public Long countByAtencionSalud(AtencionSalud tipo) {
+    public Long countByAccesoSalud(AtencionSalud tipo) {
         String jpql = "SELECT COUNT(e) FROM Encuesta e WHERE :t MEMBER OF e.atencionSalud";
         return em.createQuery(jpql, Long.class)
                 .setParameter("t", tipo)

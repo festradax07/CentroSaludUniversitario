@@ -12,6 +12,12 @@ public class Barrio {
     @Column(nullable = false, unique = true)
     private String nombre;
 
+    @Embedded
+    private GeoPoint ubicacion;
+
+    @Column(length = 2000)
+    private String informacionInteres;
+
 
     public Barrio() {
     }
@@ -33,4 +39,10 @@ public class Barrio {
     public void setId(Long id) {
         this.id = id;
     }
+
+    public GeoPoint getUbicacion() { return ubicacion; }
+    public void setUbicacion(GeoPoint ubicacion) { this.ubicacion = ubicacion; }
+
+    public String getInformacionInteres() { return informacionInteres; }
+    public void setInformacionInteres(String informacionInteres) { this.informacionInteres = informacionInteres; }
 }
