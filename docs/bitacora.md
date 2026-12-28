@@ -8,12 +8,49 @@ Registro de lo que se descubre y lo que se implementa, con lo más nuevo arriba.
 |---|---|---|
 | ABM en la API | Funciona | `Location` en las altas de barrios, zonas, encuestadores y organizaciones |
 | Campaña, jornada y encuesta vinculadas | Funciona | |
-| Importación del CSV en la API | Funciona | Pantalla, y actualizar la zona de las encuestas si cambian las zonas ([ADR 0011](adr/0011-importar-encuestas-por-campania.md)) |
-| Login, permisos y registro | Pendiente | Todo, salvo el cifrado y la generación de tokens ([ADR 0012](adr/0012-login-con-jwt.md)) |
-| Front | Desactualizado | Adaptarlo a la API nueva y agregar las pantallas que faltan |
+| Importación del CSV | Funciona | Actualizar la zona de las encuestas si cambian las zonas ([ADR 0011](adr/0011-importar-encuestas-por-campania.md)) |
+| Login, permisos y registro | Funciona | Límite de intentos y pantalla para cambiar la contraseña ([ADR 0012](adr/0012-login-con-jwt.md)) |
+| Front del Administrador | Funciona | Dibujar las zonas en un mapa: hoy se escriben las coordenadas |
+| Front del Personal de Salud | Parcial | Solo ve campañas y jornadas |
 | Mapa, tablas, gráficos y reportes | Pendiente | Todo |
 | Referente y Visitante | Pendiente | Solo existe el rol Referente |
 | README, Docker y servlet de pruebas | Pendiente | Todo |
+| Pruebas automáticas | Parcial | Hay dos archivos de pruebas del front, sin ejecutar; el backend no tiene |
+
+## 2026-12-28: login y front nuevo
+
+### Qué se implementó
+
+- API: ingreso, registro, cambio de contraseña y permisos por rol en todos los recursos ([ADR 0012](adr/0012-login-con-jwt.md)).
+- Front: ingreso, registro, menú según el rol y pantallas de usuarios, barrios con zonas, organizaciones, encuestadores, campañas con sus jornadas e importación de encuestas.
+- Las pantallas viejas se reescribieron en lugar de adaptarse: esperaban otro formato de la API y repetían el formulario en el alta y la edición.
+- La carpeta `campañas` pasó a llamarse `campanias`.
+
+### Descubrimientos
+
+| Qué se encontró | Qué se hizo | ADR |
+|---|---|---|
+| `ng build` fallaba porque intentaba generar de antemano las rutas con ID | Todo se dibuja en el navegador | |
+| Las campañas nuevas se guardaban siempre con la organización 1, escrita en el código | Se elige en el formulario | |
+| Las jornadas no tenían dónde elegir la campaña | Se cargan desde el detalle de la campaña | [0005](adr/0005-modelo-de-campania-y-jornada.md) |
+| Un administrador podía deshabilitarse a sí mismo y dejar el sistema sin acceso | La API lo rechaza con 409 | [0012](adr/0012-login-con-jwt.md) |
+
+### Cómo se verificó
+
+Con el WAR en Tomcat, una base MySQL temporal y el front compilado, usado desde Firefox:
+
+- sin token, con el token alterado o sin firma: 401; con un rol que no corresponde: 403;
+- un usuario deshabilitado con la sesión abierta vuelve al ingreso en su siguiente pedido;
+- recorrido completo del administrador, desde crear el barrio hasta importar los CSV reales: 72 encuestas y 131 personas;
+- sin jornadas cargadas, la importación informa qué días faltan;
+- Personal de Salud ve las campañas sin las acciones de administración.
+
+Las pruebas unitarias del front compilan, pero no se ejecutaron porque necesitan Chrome.
+
+### Próximos pasos
+
+1. README y Docker para levantar todo con un comando.
+2. Tabla filtrada, mapa y gráficos para Personal de Salud.
 
 ## 2026-12-28: importación de encuestas
 

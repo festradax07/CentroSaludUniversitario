@@ -1,5 +1,6 @@
 package Rest;
 
+import jakarta.annotation.security.RolesAllowed;
 import Dtos.Jornada.DetailJornadaResponseDTO;
 import Dtos.Jornada.JornadaRequestDTO;
 import Servicios.Negocio.JornadaService;
@@ -23,6 +24,7 @@ import java.util.Map;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Jornadas")
+@RolesAllowed("ADMIN")
 public class JornadaResource {
 
     @Inject
@@ -32,12 +34,14 @@ public class JornadaResource {
     private UriInfo uriInfo;
 
     @GET
+    @RolesAllowed({"ADMIN", "SALUD"})
     @Operation(summary = "Listar jornadas", description = "Con ?campania=ID devuelve solo las de esa campaña.")
     public List<DetailJornadaResponseDTO> listar(@QueryParam("campania") Long campaniaId) {
         return service.listar(campaniaId);
     }
 
     @GET
+    @RolesAllowed({"ADMIN", "SALUD"})
     @Path("/{id}")
     @Operation(summary = "Obtener por ID")
     public DetailJornadaResponseDTO obtener(@PathParam("id") Long id) {

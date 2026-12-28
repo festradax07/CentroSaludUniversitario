@@ -1,5 +1,6 @@
 package Rest;
 
+import jakarta.annotation.security.RolesAllowed;
 import Modelo.Barrio;
 import Servicios.Implementacion.BarrioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,12 +24,14 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Barrios", description = "Operaciones CRUD sobre barrios")
+@RolesAllowed("ADMIN")
 public class BarrioResource {
 
     @Inject
     private BarrioService barrioService;
 
     @GET
+    @RolesAllowed({"ADMIN", "SALUD"})
     @Operation(
             summary = "Listar todos los barrios",
             description = "Devuelve todos los barrios registrados.",
@@ -41,6 +44,7 @@ public class BarrioResource {
     }
 
     @GET
+    @RolesAllowed({"ADMIN", "SALUD"})
     @Path("/{id}")
     @Operation(
             summary = "Obtener un barrio por ID",

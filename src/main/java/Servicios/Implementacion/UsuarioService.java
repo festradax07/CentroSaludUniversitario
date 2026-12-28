@@ -7,6 +7,7 @@ import Persistencia.OrganizacionSocialDao;
 import Persistencia.UsuarioDao;
 import Servicios.Negocio.IUsuarioService;
 import Utils.Session.PasswordService;
+import Utils.Session.UsuarioActual;
 import Utils.mappers.UsuarioMapper;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -16,7 +17,6 @@ import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 
 import java.util.List;
-import java.util.Optional;
 
 @RequestScoped
 @Transactional
@@ -24,19 +24,20 @@ public class UsuarioService implements IUsuarioService {
 
     @Inject UsuarioDao usuarioDao;
     @Inject OrganizacionSocialDao organizacionDao;
+    @Inject UsuarioActual usuarioActual;
     @Inject
     PasswordService passwordService; // bcrypt (at.favre)
 
     @Override
-    public PageResponse<ListUsuarioResponseDTO> listar(int page, int size, String sort, String q) {
+    public PageResponse<ListUsuarioResponseDTO> listar(int page, int size, String sort, String q, Boolean habilitado) {
         if (size <= 0) size = 20;
         if (size > 100) size = 100;
         if (page < 0) page = 0;
 
         int offset = page * size;
 
-        List<ListUsuarioResponseDTO> content = usuarioDao.findPageToListDTO(sort, q, offset, size);
-        long total = usuarioDao.count(q);
+        List<ListUsuarioResponseDTO> content = usuarioDao.findPageToListDTO(sort, q, habilitado, offset, size);
+        long total = usuarioDao.count(q, habilitado);
 
         return new PageResponse<>(content, total, page, size);
     }
@@ -50,31 +51,22 @@ public class UsuarioService implements IUsuarioService {
 
     @Override
     public Long crear(CreateUsuarioRequestDTO dto) {
-        // 409 por unicidad
-        if (usuarioDao.existsByEmail(dto.email())) {
-            throw new WebApplicationException("El email ya está registrado", 409);
-        }
-        if (usuarioDao.existsByUsername(dto.username())) {
-            throw new WebApplicationException("El username ya está registrado", 409);
-        }
-
-        if (usuarioDao.existsByDni(dto.dni())) {
-            throw new WebApplicationException("Ya hay un usuario con ese DNI", 409);
-        }
-
         Usuario u = UsuarioMapper.fromCreate(dto);
         asignarOrganizacion(u, dto.organizacionSocialId());
+        return guardarNuevo(u, dto.password());
+    }
 
-        // Defaults seguros por si vinieran nulos
-        if (u.getRol() == null) u.setRol(Roles.VISITANTE);
-        if (u.isEnabled() == null) u.setEnabled(false);
-
-        // Password requerida y hasheada SIEMPRE en el service
-        if (dto.password() == null || dto.password().isBlank()) {
-            throw new BadRequestException("Password requerido");
+    private Long guardarNuevo(Usuario u, String password) {
+        if (usuarioDao.existsByEmail(u.getEmail())) {
+            throw new WebApplicationException("El email ya está registrado", 409);
         }
-        u.setPassword(passwordService.hash(dto.password().toCharArray()));
-
+        if (usuarioDao.existsByUsername(u.getUsername())) {
+            throw new WebApplicationException("El username ya está registrado", 409);
+        }
+        if (usuarioDao.existsByDni(u.getDni())) {
+            throw new WebApplicationException("Ya hay un usuario con ese DNI", 409);
+        }
+        u.setPassword(passwordService.hash(password.toCharArray()));
         usuarioDao.save(u);
         return u.getId();
     }
@@ -83,6 +75,10 @@ public class UsuarioService implements IUsuarioService {
     public void actualizar(Long id, UpdateUsuarioRequestDTO dto) {
         Usuario u = usuarioDao.findById(id)
                 .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
+
+        if (Boolean.FALSE.equals(dto.enabled()) || (dto.rol() != null && !dto.rol().equals(u.getRol().name()))) {
+            impedirSobreSiMismo(id);
+        }
 
         // Unicidad si cambian email/username
         if (dto.email() != null && !dto.email().equalsIgnoreCase(u.getEmail())
@@ -114,21 +110,24 @@ public class UsuarioService implements IUsuarioService {
 
     @Override
     public void eliminar(Long id) {
+        impedirSobreSiMismo(id);
         if (!usuarioDao.existsById(id)) {
             throw new NotFoundException("Usuario no encontrado");
         }
         usuarioDao.deleteById(id);
     }
 
-    // ---- soporte login ----
     @Override
-    public Optional<Usuario> buscarPorEmailOUsername(String identity) {
-        return usuarioDao.findByIdentity(identity);
+    public void registrar(RegistroRequestDTO dto) {
+        // La organización de un referente la completa el administrador: sin ella no se lo puede habilitar.
+        guardarNuevo(UsuarioMapper.fromRegistro(dto), dto.password());
     }
 
-    @Override
-    public boolean verificarPassword(Usuario u, char[] raw) {
-        return passwordService.verify(u.getPassword(), raw);
+    /** Evita que un administrador se quede afuera del sistema por error. */
+    private void impedirSobreSiMismo(Long id) {
+        if (id.equals(usuarioActual.getId())) {
+            throw new WebApplicationException("No podés deshabilitar, eliminar ni cambiar el rol de tu propia cuenta", 409);
+        }
     }
 
     /** Solo un REFERENTE representa a una organización, y para él es obligatoria. */

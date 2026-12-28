@@ -1,5 +1,6 @@
 package Rest;
 
+import jakarta.annotation.security.RolesAllowed;
 import Dtos.Usuario.*;
 import Servicios.Negocio.IUsuarioService;
 
@@ -13,6 +14,7 @@ import jakarta.ws.rs.core.*;
 @RequestScoped
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@RolesAllowed("ADMIN")
 public class UsuarioResource {
 
     // CAMBIO: inyectamos la interfaz, no la implementación concreta
@@ -29,9 +31,10 @@ public class UsuarioResource {
             @QueryParam("page") @DefaultValue("0") int page,
             @QueryParam("size") @DefaultValue("20") int size,
             @QueryParam("sort") @DefaultValue("id") String sort,
-            @QueryParam("q") String q
+            @QueryParam("q") String q,
+            @QueryParam("habilitado") Boolean habilitado
     ) {
-        return usuarioService.listar(page, size, sort, q);
+        return usuarioService.listar(page, size, sort, q, habilitado);
     }
 
     // CAMBIO: devolvemos DTO de detalle

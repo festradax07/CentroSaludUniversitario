@@ -1,5 +1,6 @@
 package Rest;
 
+import jakarta.annotation.security.RolesAllowed;
 import Dtos.Campania.DetailCampaniaResponseDTO;
 import Dtos.Campania.ListCampaniaResponseDTO;
 import Dtos.Usuario.PageResponse;
@@ -31,6 +32,7 @@ import java.util.Map;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Campañas")
+@RolesAllowed("ADMIN")
 public class CampaniaResource {
 
     @Inject
@@ -43,6 +45,7 @@ public class CampaniaResource {
     private UriInfo uriInfo;
 
     @GET
+    @RolesAllowed({"ADMIN", "SALUD"})
     @Operation(summary = "Listar campañas (paginado)")
     public PageResponse<ListCampaniaResponseDTO> listar(
             @QueryParam("page") @DefaultValue("0") int page,
@@ -53,6 +56,7 @@ public class CampaniaResource {
     }
 
     @GET
+    @RolesAllowed({"ADMIN", "SALUD"})
     @Path("/{id}")
     @Operation(summary = "Obtener por ID")
     public DetailCampaniaResponseDTO obtener(@PathParam("id") Long id) {

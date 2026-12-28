@@ -15,7 +15,7 @@ Cada archivo explica una decisión: qué problema había, qué se eligió, qué 
 | [0009](0009-no-borrar-campanias-con-encuestas.md) | No borrar campañas ni jornadas con encuestas | Implementado, a revisar por el equipo |
 | [0010](0010-rol-referente.md) | Rol Referente vinculado a una organización | Aceptado |
 | [0011](0011-importar-encuestas-por-campania.md) | Importar encuestas por campaña | Aceptado |
-| [0012](0012-login-con-jwt.md) | Login con JWT y permisos por rol | Propuesto |
+| [0012](0012-login-con-jwt.md) | Login con JWT y permisos por rol | Aceptado |
 | [0013](0013-datos-personales-de-las-encuestas.md) | Sacar del repositorio los datos personales de las encuestas | Propuesto |
 
 ## Estados

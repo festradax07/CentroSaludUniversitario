@@ -1,5 +1,7 @@
 package Utils.Session;
 import at.favre.lib.crypto.bcrypt.BCrypt;
+import jakarta.ws.rs.BadRequestException;
+import java.nio.charset.StandardCharsets;
 import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
@@ -12,6 +14,10 @@ public class PasswordService {
 
     /** Genera un hash seguro */
     public String hash(char[] raw) {
+        // bcrypt no admite más de 72 bytes; una letra con acento ocupa 2.
+        if (new String(raw).getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new BadRequestException("La contraseña es demasiado larga");
+        }
         try {
             return BCrypt.withDefaults().hashToString(cost, raw);
         } finally {
@@ -22,6 +28,7 @@ public class PasswordService {
     /** Verifica password contra hash almacenado */
     public boolean verify(String hash, char[] raw) {
         try {
+            if (new String(raw).getBytes(StandardCharsets.UTF_8).length > 72) return false;
             BCrypt.Result result = BCrypt.verifyer().verify(raw, hash);
             return result.verified;
         } finally {

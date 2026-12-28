@@ -17,27 +17,29 @@ public class JwtService {
     private long accessMinutes;
 
     @PostConstruct void init() {
-        String secret = Optional.ofNullable(System.getenv("JWT_SECRET"))
-                .orElseThrow(() -> new IllegalStateException("JWT_SECRET requerido"));
+        String secret = System.getenv("JWT_SECRET");
+        if (secret == null || secret.length() < 32) {
+            throw new IllegalStateException("Falta la variable de entorno JWT_SECRET, de al menos 32 caracteres");
+        }
         issuer = Optional.ofNullable(System.getenv("JWT_ISSUER")).orElse("salud-api");
         accessMinutes = Optional.ofNullable(System.getenv("JWT_ACCESS_MINUTES"))
-                .map(Long::parseLong).orElse(10L);
+                .map(Long::parseLong).orElse(480L);
         alg = Algorithm.HMAC256(secret);
         verifier = JWT.require(alg).withIssuer(issuer).build();
     }
 
-    public String emitirAccess(Long userId, String username, List<String> roles) {
+    /** El token solo identifica al usuario: el rol y si está habilitado se leen de la base en cada pedido. */
+    public String emitirAccess(Long userId) {
         Instant now = Instant.now();
         return JWT.create()
                 .withIssuer(issuer)
                 .withSubject(String.valueOf(userId))
-                .withClaim("usr", username)
-                .withArrayClaim("roles", roles.toArray(new String[0]))
                 .withIssuedAt(Date.from(now))
                 .withExpiresAt(Date.from(now.plus(Duration.ofMinutes(accessMinutes))))
                 .sign(alg);
     }
 
+    public long segundosDeValidez() { return accessMinutes * 60; }
+
     public DecodedJWT verificar(String token) { return verifier.verify(token); }
 }
-

@@ -1,5 +1,6 @@
 package Rest;
 
+import jakarta.annotation.security.RolesAllowed;
 import Modelo.OrganizacionSocial;
 import Servicios.Negocio.OrganizacionSocialService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,6 +22,7 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Organizaciones Sociales", description = "Operaciones CRUD sobre organizaciones sociales")
+@RolesAllowed("ADMIN")
 public class OrganizacionSocialResource {
 
     @Inject

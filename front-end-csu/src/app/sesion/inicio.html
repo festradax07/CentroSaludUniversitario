@@ -1,0 +1,14 @@
+<h2>Hola, {{ auth.usuario()?.nombre }}</h2>
+@if (auth.tieneRol('ADMIN')) {
+  <div class="tarjetas">
+    <mat-card><h3>Campañas</h3><p>Jornadas e importación de encuestas.</p><a mat-button routerLink="/campanias">Abrir</a></mat-card>
+    <mat-card><h3>Usuarios</h3><p>Altas y cuentas por habilitar.</p><a mat-button routerLink="/usuarios">Abrir</a></mat-card>
+    <mat-card><h3>Barrios</h3><p>Barrios y sus zonas.</p><a mat-button routerLink="/barrios">Abrir</a></mat-card>
+  </div>
+} @else if (auth.tieneRol('SALUD')) {
+  <div class="tarjetas">
+    <mat-card><h3>Campañas</h3><p>Campañas, jornadas y encuestas realizadas.</p><a mat-button routerLink="/campanias">Abrir</a></mat-card>
+  </div>
+} @else {
+  <p>Tu perfil todavía no tiene pantallas disponibles.</p>
+}

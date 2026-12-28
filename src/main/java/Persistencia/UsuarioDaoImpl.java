@@ -1,6 +1,7 @@
 package Persistencia;
 
 import Dtos.Usuario.ListUsuarioResponseDTO;
+import Modelo.Roles;
 import Modelo.Usuario;
 import Utils.mappers.UsuarioMapper;
 import jakarta.enterprise.context.RequestScoped;
@@ -72,21 +73,7 @@ public class UsuarioDaoImpl extends GenericDaoImpl<Usuario> implements UsuarioDa
     }
 
     @Override
-    public void habilitarUsuario(Long id) {
-        em.createQuery("UPDATE Usuario u SET u.enabled = true WHERE u.id = :id")
-                .setParameter("id", id)
-                .executeUpdate();
-    }
-
-    @Override
-    public void deshabilitarUsuario(Long id) {
-        em.createQuery("UPDATE Usuario u SET u.enabled = false WHERE u.id = :id")
-                .setParameter("id", id)
-                .executeUpdate();
-    }
-
-    @Override
-    public List<ListUsuarioResponseDTO> findPageToListDTO(String sort, String q, int offset, int size) {
+    public List<ListUsuarioResponseDTO> findPageToListDTO(String sort, String q, Boolean habilitado, int offset, int size) {
         // Lista blanca: el ORDER BY no admite parámetros y nunca se arma con lo que manda el cliente.
         String orderBy = switch (sort) {
             case "username" -> "u.username";
@@ -95,30 +82,36 @@ public class UsuarioDaoImpl extends GenericDaoImpl<Usuario> implements UsuarioDa
         };
         String jpql = """
             SELECT u FROM Usuario u
-            WHERE (:q IS NULL OR :q = '' OR
+            WHERE (:habilitado IS NULL OR u.enabled = :habilitado) AND (:q IS NULL OR :q = '' OR
                    LOWER(u.username) LIKE LOWER(CONCAT('%', :q, '%')) OR
                    LOWER(u.email) LIKE LOWER(CONCAT('%', :q, '%')))
             ORDER BY\s""" + orderBy;
         return em.createQuery(jpql, Usuario.class)
                 .setParameter("q", q)
+                .setParameter("habilitado", habilitado)
                 .setFirstResult(offset)
                 .setMaxResults(size)
                 .getResultList().stream().map(UsuarioMapper::toList).toList();
     }
 
     @Override
-    public long count(String q) {
+    public long count(String q, Boolean habilitado) {
         Long c = em.createQuery("""
             SELECT COUNT(u.id)
             FROM Usuario u
-            WHERE (:q IS NULL OR :q = '' OR
+            WHERE (:habilitado IS NULL OR u.enabled = :habilitado) AND (:q IS NULL OR :q = '' OR
                    LOWER(u.username) LIKE LOWER(CONCAT('%', :q, '%')) OR
                    LOWER(u.email) LIKE LOWER(CONCAT('%', :q, '%')))
         """, Long.class)
                 .setParameter("q", q)
+                .setParameter("habilitado", habilitado)
                 .getSingleResult();
         return c;
     }
 
+    @Override
+    public boolean existsByRol(Roles rol) {
+        return em.createQuery("SELECT COUNT(u) FROM Usuario u WHERE u.rol = :rol", Long.class)
+                .setParameter("rol", rol).getSingleResult() > 0;
+    }
 }
-

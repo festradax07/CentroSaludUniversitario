@@ -1,5 +1,6 @@
 package Rest;
 
+import jakarta.annotation.security.RolesAllowed;
 import Modelo.Encuestador;
 import Servicios.Implementacion.EncuestadorService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,6 +20,7 @@ import jakarta.ws.rs.core.Response;
 @Produces("application/json")
 @Path("/encuestadores")
 @Tag(name = "Encuestadores", description = "Operaciones relacionadas con encuestadores")
+@RolesAllowed("ADMIN")
 public class EncuestadorResource {
 
     @Inject

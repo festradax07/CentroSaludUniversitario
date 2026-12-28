@@ -1,6 +1,7 @@
 package Persistencia;
 
 import Dtos.Usuario.ListUsuarioResponseDTO;
+import Modelo.Roles;
 import Modelo.Usuario;
 
 import java.util.List;
@@ -19,11 +20,11 @@ public interface UsuarioDao extends GenericDao <Usuario, Long>{
                 Optional<Usuario> findByIdentity(String identity);
 
                 // Listado performante
-                List<ListUsuarioResponseDTO> findPageToListDTO(String sort, String q, int offset, int size);
-                long count(String q);
+                List<ListUsuarioResponseDTO> findPageToListDTO(String sort, String q, Boolean habilitado, int offset, int size);
+                long count(String q, Boolean habilitado);
+
+                boolean existsByRol(Roles rol);
 
                 // Habilitar / deshabilitar (update directo)
-                void habilitarUsuario(Long id);
-                void deshabilitarUsuario(Long id);
         }
 

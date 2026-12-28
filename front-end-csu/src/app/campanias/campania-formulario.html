@@ -1,0 +1,46 @@
+<mat-card class="tarjeta">
+  <h2>{{ id() ? 'Editar campaña' : 'Nueva campaña' }}</h2>
+  <form #f="ngForm" (ngSubmit)="guardar()" class="formulario">
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput name="nombre" [(ngModel)]="datos().nombre" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Barrio</mat-label>
+      <mat-select name="barrio" [(ngModel)]="datos().barrioId" required>
+        @for (b of barrios(); track b.id) {
+          <mat-option [value]="b.id">{{ b.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de inicio</mat-label>
+      <input matInput name="inicio" type="date" [(ngModel)]="datos().fechaInicio" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de fin</mat-label>
+      <input matInput name="fin" type="date" [min]="datos().fechaInicio" [(ngModel)]="datos().fechaFin" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Organización social (opcional)</mat-label>
+      <mat-select name="organizacion" [(ngModel)]="datos().organizacionSocialId">
+        <mat-option [value]="null">Ninguna</mat-option>
+        @for (o of organizaciones(); track o.id) {
+          <mat-option [value]="o.id">{{ o.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Encuestadores</mat-label>
+      <mat-select name="encuestadores" multiple [(ngModel)]="datos().encuestadorIds">
+        @for (e of encuestadores(); track e.id) {
+          <mat-option [value]="e.id">{{ e.nombre }} {{ e.apellido }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <div class="acciones">
+      <a mat-button [routerLink]="id() ? ['/campanias', id()] : ['/campanias']">Cancelar</a>
+      <button mat-flat-button type="submit" [disabled]="f.invalid">Guardar</button>
+    </div>
+  </form>
+</mat-card>

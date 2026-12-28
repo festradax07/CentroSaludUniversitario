@@ -5,6 +5,7 @@ import Dtos.Usuario.CreateUsuarioRequestDTO;
 import Dtos.Usuario.DetailUsuarioResponseDTO;
 
 import Dtos.Usuario.ListUsuarioResponseDTO;
+import Dtos.Usuario.RegistroRequestDTO;
 import Dtos.Usuario.UpdateUsuarioRequestDTO;
 import Dtos.ReferenciaDTO;
 import Modelo.Roles;
@@ -26,6 +27,21 @@ public final class UsuarioMapper {
         u.setMatricula(dto.matricula());
         u.setEnabled(Boolean.TRUE); // o FALSE si querés activar por flujo aparte
         return u; // password hash se setea en el Service
+    }
+
+    // Registro público: siempre deshabilitado
+    public static Usuario fromRegistro(RegistroRequestDTO dto) {
+        var u = new Usuario();
+        u.setNombre(dto.nombre());
+        u.setApellido(dto.apellido());
+        u.setDni(dto.dni());
+        u.setTelefono(dto.telefono());
+        u.setUsername(dto.username());
+        u.setEmail(dto.email());
+        u.setRol(Roles.valueOf(dto.rol()));
+        u.setMatricula(dto.matricula());
+        u.setEnabled(false);
+        return u;
     }
 
     // Merge parcial (update): NO pises con nulls
