@@ -87,5 +87,11 @@ public class EncuestaDaoImp extends GenericDaoImpl<Encuesta> implements Encuesta
                 .setParameter("t", tipo)
                 .getSingleResult();
     }
-}
 
+    @Override
+    public Set<String> findUuidsExistentes(Collection<String> uuids) {
+        if (uuids.isEmpty()) return new HashSet<>();
+        return new HashSet<>(em.createQuery("SELECT e.uuidApi FROM Encuesta e WHERE e.uuidApi IN :uuids", String.class)
+                .setParameter("uuids", uuids).getResultList());
+    }
+}

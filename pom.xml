@@ -102,6 +102,12 @@
             <artifactId>swagger-integration-jakarta</artifactId>
             <version>2.2.28</version>
         </dependency>
+        <!-- Subida de archivos (multipart/form-data) -->
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-multipart</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
         <!-- Hace que Jersey aplique @Valid y las anotaciones de jakarta.validation -->
         <dependency>
             <groupId>org.glassfish.jersey.ext</groupId>

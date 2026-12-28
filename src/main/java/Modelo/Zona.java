@@ -69,4 +69,19 @@ public class Zona {
     public void setPolygon(List<GeoPoint> polygon) {
         this.polygon = polygon;
     }
+
+    /** Indica si el punto cae dentro del polígono: un punto es interior si una semirrecta cruza sus lados una cantidad impar de veces. */
+    public boolean contiene(GeoPoint p) {
+        if (p == null || polygon.size() < 3) return false;
+        boolean dentro = false;
+        for (int i = 0, j = polygon.size() - 1; i < polygon.size(); j = i++) {
+            GeoPoint a = polygon.get(i), b = polygon.get(j);
+            if ((a.getLatitud() > p.getLatitud()) != (b.getLatitud() > p.getLatitud())
+                    && p.getLongitud() < (b.getLongitud() - a.getLongitud()) * (p.getLatitud() - a.getLatitud())
+                    / (b.getLatitud() - a.getLatitud()) + a.getLongitud()) {
+                dentro = !dentro;
+            }
+        }
+        return dentro;
+    }
 }

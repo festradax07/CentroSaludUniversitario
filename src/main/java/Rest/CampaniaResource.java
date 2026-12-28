@@ -4,8 +4,12 @@ import Dtos.Campania.DetailCampaniaResponseDTO;
 import Dtos.Campania.ListCampaniaResponseDTO;
 import Dtos.Usuario.PageResponse;
 import Dtos.Campania.CampaniaRequestDTO;
+import Dtos.Encuesta.ResultadoImportacionDTO;
 import Servicios.Implementacion.CampaniaService;
+import Servicios.Implementacion.ImportacionService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -17,6 +21,9 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
+import org.glassfish.jersey.media.multipart.FormDataParam;
+
+import java.io.InputStream;
 import java.util.Map;
 
 @Path("/campanias")
@@ -28,6 +35,9 @@ public class CampaniaResource {
 
     @Inject
     private CampaniaService service;
+
+    @Inject
+    private ImportacionService importacionService;
 
     @Context
     private UriInfo uriInfo;
@@ -71,5 +81,22 @@ public class CampaniaResource {
     public Response eliminar(@PathParam("id") Long id) {
         service.eliminar(id);
         return Response.noContent().build();
+    }
+
+    @POST
+    @Path("/{id}/encuestas/importar")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Operation(summary = "Importar encuestas desde los CSV de Epicollect",
+            description = "Asigna cada encuesta a la jornada de su fecha y a la zona de sus coordenadas. "
+                    + "Se puede repetir: las encuestas ya cargadas se saltean.")
+    public ResultadoImportacionDTO importar(@PathParam("id") Long id,
+                                            @Parameter(schema = @Schema(type = "string", format = "binary"))
+                                            @FormDataParam("viviendas") InputStream viviendas,
+                                            @Parameter(schema = @Schema(type = "string", format = "binary"))
+                                            @FormDataParam("personas") InputStream personas) {
+        if (viviendas == null || personas == null) {
+            throw new BadRequestException("Hay que enviar los dos archivos: viviendas y personas");
+        }
+        return importacionService.importar(id, viviendas, personas);
     }
 }

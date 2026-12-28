@@ -22,7 +22,7 @@ public class TransformerEncuestaPersonas implements Transformer<List<EncuestaPer
                 }
                 map.get(id).add(encuesta);
             } else {
-                throw new IllegalArgumentException("EncuestaPersona con ownerUuid nulo: " + encuesta);
+                throw new IllegalArgumentException("El archivo de personas tiene filas sin la vivienda a la que pertenecen");
             }
         }
         return map;

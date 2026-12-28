@@ -19,4 +19,9 @@ public class ZonaDaoImpl extends GenericDaoImpl<Zona> implements ZonaDao{
         return query.getResultList();
     }
 
+    @Override
+    public List<Zona> findByBarrio(Long barrioId) {
+        return em.createQuery("SELECT z FROM Zona z WHERE z.barrio.id = :id ORDER BY z.id", Zona.class)
+                .setParameter("id", barrioId).getResultList();
+    }
 }

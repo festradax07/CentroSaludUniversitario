@@ -5,7 +5,9 @@ import Modelo.Encuesta;
 import Utils.Enums.AtencionSalud;
 import Utils.Enums.TipoVivienda;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 import java.util.Date;
 
@@ -45,5 +47,6 @@ public interface EncuestaDao extends GenericDao<Encuesta, Long> {
      */
     Long countByAccesoSalud(AtencionSalud accesoSalud);
 
-    // Si necesitás, podés agregar más métodos específicos según tus filtros y consultas.
+    /** De los UUID recibidos, los que ya están guardados. */
+    Set<String> findUuidsExistentes(Collection<String> uuids);
 }

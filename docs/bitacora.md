@@ -7,17 +7,41 @@ Registro de lo que se descubre y lo que se implementa, con lo más nuevo arriba.
 | Área | Estado | Falta |
 |---|---|---|
 | ABM en la API | Funciona | `Location` en las altas de barrios, zonas, encuestadores y organizaciones |
-| Campaña, jornada y encuesta vinculadas | Funciona | Cargar encuestas desde la API |
-| Lectura del CSV | Funciona | Endpoint de importación ([ADR 0011](adr/0011-importar-encuestas-por-campania.md)) |
+| Campaña, jornada y encuesta vinculadas | Funciona | |
+| Importación del CSV en la API | Funciona | Pantalla, y actualizar la zona de las encuestas si cambian las zonas ([ADR 0011](adr/0011-importar-encuestas-por-campania.md)) |
 | Login, permisos y registro | Pendiente | Todo, salvo el cifrado y la generación de tokens ([ADR 0012](adr/0012-login-con-jwt.md)) |
 | Front | Desactualizado | Adaptarlo a la API nueva y agregar las pantallas que faltan |
 | Mapa, tablas, gráficos y reportes | Pendiente | Todo |
 | Referente y Visitante | Pendiente | Solo existe el rol Referente |
 | README, Docker y servlet de pruebas | Pendiente | Todo |
 
+## 2026-12-28: importación de encuestas
+
+### Descubrimientos
+
+| Qué se encontró | Qué se hizo | ADR |
+|---|---|---|
+| Epicollect exporta la hora en UTC: una encuesta del 10 de mayo a las 21:01 figuraba el 11 | La jornada se busca en hora argentina | [0011](adr/0011-importar-encuestas-por-campania.md) |
+| Si falta una columna, OpenCSV deja el dato vacío sin avisar | El archivo se rechaza y se informa qué columnas faltan | [0011](adr/0011-importar-encuestas-por-campania.md) |
+| La aplicación no arrancó una vez: Weld no encontró clases del proyecto | **Sin resolver.** No se repitió en 3 arranques seguidos ni en otros 12 con el mismo WAR. Si vuelve a pasar, reiniciar Tomcat y guardar el log | |
+
+### Cómo se verificó
+
+Con los CSV reales sobre una base temporal, y comparado con un cálculo aparte en Python:
+
+- 75 filas leídas: 72 importadas con 131 personas y 3 entrevistas no realizadas;
+- encuestas por jornada: 63, 6, 2 y 1; por zona de prueba: 40, 26 y 6 sin coordenadas;
+- repetir la importación no duplica datos;
+- archivos invertidos, columnas faltantes, valores desconocidos y archivos ausentes devuelven 400.
+
+### Próximos pasos
+
+1. Login, permisos y registro ([ADR 0012](adr/0012-login-con-jwt.md)).
+2. Adaptar el front.
+
 ## 2026-12-28: revisión general y arreglo del backend
 
-Rama `backend-modelo-y-login`, sin commit todavía.
+Rama `backend-modelo-y-login`, commit `b3bd27a`.
 
 ### Descubrimientos
 
