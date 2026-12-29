@@ -17,6 +17,7 @@ export class App {
   auth = inject(AuthService);
 
   menu: { ruta: string; texto: string; roles: Rol[] }[] = [
+    { ruta: '/analisis', texto: 'Análisis', roles: ['SALUD'] },
     { ruta: '/campanias', texto: 'Campañas', roles: ['ADMIN', 'SALUD'] },
     { ruta: '/encuestadores', texto: 'Encuestadores', roles: ['ADMIN'] },
     { ruta: '/barrios', texto: 'Barrios', roles: ['ADMIN'] },

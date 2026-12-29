@@ -1,14 +1,15 @@
-import { Component, inject, input, numberAttribute, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, numberAttribute, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { UI } from '../core/ui';
-import { Barrio, Zona } from './barrio.model';
+import { Barrio, Punto, Zona } from './barrio.model';
 import { BarrioService } from './barrio.service';
-import { leerPuntos } from './puntos';
+import { MapaZonaComponent } from './mapa-zona.component';
+import { leerPuntos, puntosValidos } from './puntos';
 import { ZonaService } from './zona.service';
 
 @Component({
   selector: 'app-barrio-formulario',
-  imports: UI,
+  imports: [...UI, MapaZonaComponent],
   templateUrl: './barrio-formulario.html',
 })
 export class BarrioFormularioComponent {
@@ -24,6 +25,8 @@ export class BarrioFormularioComponent {
   zonas = signal<Zona[]>([]);
   zona = signal<{ id?: number; nombre: string; puntos: string } | null>(null);
   errorPuntos = signal('');
+  puntosDibujados = computed(() => puntosValidos(this.zona()?.puntos ?? ''));
+  otrasZonas = computed(() => this.zonas().filter((z) => z.id !== this.zona()?.id));
 
   ngOnInit(): void {
     const id = this.id();
@@ -49,6 +52,15 @@ export class BarrioFormularioComponent {
       nombre: z?.nombre ?? '',
       puntos: z?.polygon.map((p) => `${p.latitud}, ${p.longitud}`).join('\n') ?? '',
     });
+  }
+
+  escribirPuntos(puntos: string): void {
+    this.zona.update((z) => z && { ...z, puntos });
+  }
+
+  agregarPunto(p: Punto): void {
+    const anteriores = this.zona()!.puntos.trimEnd();
+    this.escribirPuntos(`${anteriores}${anteriores && '\n'}${p.latitud}, ${p.longitud}`);
   }
 
   guardarZona(): void {

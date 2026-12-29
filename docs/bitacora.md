@@ -8,15 +8,41 @@ Registro de lo que se descubre y lo que se implementa, con lo más nuevo arriba.
 |---|---|---|
 | ABM en la API | Funciona | `Location` en las altas de barrios, zonas, encuestadores y organizaciones |
 | Campaña, jornada y encuesta vinculadas | Funciona | |
-| Importación del CSV | Funciona | Actualizar la zona de las encuestas si cambian las zonas ([ADR 0011](adr/0011-importar-encuestas-por-campania.md)) |
+| Importación del CSV | Funciona | |
 | Login, permisos y registro | Funciona | Límite de intentos y pantalla para cambiar la contraseña ([ADR 0012](adr/0012-login-con-jwt.md)) |
-| Front del Administrador | Funciona | Dibujar las zonas en un mapa: hoy se escriben las coordenadas |
-| Front del Personal de Salud | Parcial | Solo ve campañas y jornadas |
-| Mapa, tablas, gráficos y reportes | Pendiente | Todo |
+| Front del Administrador | Funciona | |
+| Mapa, gráficos y tabla para Personal de Salud | Funciona | |
+| Reportes: guardar y compartir con referentes | Pendiente | Todo |
 | Referente y Visitante | Pendiente | Solo existe el rol Referente |
 | README y Docker | Funciona | HTTPS para usarlo desde otras máquinas ([ADR 0014](adr/0014-front-y-api-en-el-mismo-tomcat.md)) |
 | Servlet de pruebas | Pendiente | Todo |
-| Pruebas automáticas | Parcial | Hay dos archivos de pruebas del front, sin ejecutar; el backend no tiene |
+| Pruebas automáticas | Parcial | El backend no tiene. En el front faltan ejecutar las que necesitan Chrome |
+
+## 2026-12-29: análisis para Personal de Salud
+
+### Qué se implementó
+
+- Pantalla de análisis con mapa, gráficos y tabla, y un mismo juego de filtros: campaña, barrio, zona, fechas, agua potable, enfermedad, cobertura, género y edad ([ADR 0015](adr/0015-consulta-de-encuestas-y-mapa.md)).
+- El mapa muestra las viviendas por manzana o las personas por zona, siempre con posiciones aproximadas.
+- Las zonas se dibujan haciendo clic en un mapa. También se pueden seguir escribiendo las coordenadas.
+
+### Descubrimientos
+
+| Qué se encontró | Qué se hizo | ADR |
+|---|---|---|
+| Crear o cambiar una zona no actualizaba las encuestas ya importadas | Se vuelven a ubicar en cada cambio | [0011](adr/0011-importar-encuestas-por-campania.md) |
+| Jersey convierte los enums de la URL con `fromString`, que acá espera la descripción del CSV: filtrar por `HIPERTENSION` fallaba | Conversor propio, `FiltroParamConverter` | |
+| Un filtro mal escrito en la URL devolvía 404 | Devuelve 400 y explica qué dato es | [0008](adr/0008-errores-en-json.md) |
+| Las encuestas de prueba no están en Villa Argüello: 60 de las 69 con ubicación caen en el centro de La Plata y pocas quedan a varios kilómetros | El mapa encuadra donde está el 90 % y avisa cuántas quedan afuera. **Falta confirmar** si la ubicación es la de la vivienda o la del lugar donde se cargó la encuesta | |
+
+### Cómo se verificó
+
+- Con los CSV reales, los totales de los filtros coinciden con un cálculo aparte en Python: 14 viviendas sin agua potable, 3 personas con diabetes y 1 que cumple ambas condiciones.
+- La API no entrega coordenadas exactas, y el Administrador recibe 403.
+- Recorrido en Firefox: filtros, mapa, gráficos, tabla, resultado vacío y dibujo de una zona.
+- Se ejecutaron las pruebas unitarias que no necesitan navegador: 7 de 7.
+
+**Próximo paso:** reportes para guardar y compartir con referentes.
 
 ## 2026-12-28: README y Docker
 
@@ -27,8 +53,6 @@ Registro de lo que se descubre y lo que se implementa, con lo más nuevo arriba.
 **Descubrimiento:** en el `RewriteValve` de Tomcat, la condición `-f` necesita `REQUEST_PATH`. Con `REQUEST_FILENAME`, los `.js` también devolvían `index.html` y la pantalla quedaba en blanco.
 
 **Cómo se verificó:** desde una base vacía, con el mismo recorrido en Firefox de la entrada anterior. Los datos siguen después de `down` y `up`, y la imagen no contiene los CSV.
-
-**Próximo paso:** tabla filtrada, mapa y gráficos para Personal de Salud.
 
 ## 2026-12-28: login y front nuevo
 

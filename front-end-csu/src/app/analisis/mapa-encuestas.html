@@ -1,0 +1,27 @@
+<div class="barra">
+  <mat-button-toggle-group [ngModel]="agrupar()" (ngModelChange)="agrupar.set($event)" aria-label="Agrupar por" hideSingleSelectionIndicator>
+    <mat-button-toggle value="manzana">Por manzana</mat-button-toggle>
+    <mat-button-toggle value="zona">Por zona</mat-button-toggle>
+  </mat-button-toggle-group>
+  <span class="espacio"></span>
+  <div class="leyenda">
+    <span>{{ agrupar() === 'manzana' ? 'Viviendas' : 'Personas' }}</span>
+    @for (t of tramos(); track t.desde) {
+      <span class="tramo"><i [style.background]="t.color"></i>{{ t.desde === t.hasta ? t.desde : t.desde + ' a ' + t.hasta }}</span>
+    } @empty {
+      <span>Sin resultados</span>
+    }
+  </div>
+</div>
+<div #mapa class="mapa"></div>
+@if (agrupar() === 'manzana') {
+  <p>
+    Las posiciones son aproximadas: cada cuadro mide cerca de una manzana.
+    @if (alejadas()) { Viviendas alejadas del resto: {{ alejadas() }}; para verlas, alejá el mapa. }
+    @if (datos().sinUbicacion) { Viviendas sin ubicación: {{ datos().sinUbicacion }}. }
+  </p>
+} @else if (!zonas().length) {
+  <p>El barrio todavía no tiene zonas cargadas.</p>
+} @else if (sinZona()) {
+  <p>Personas fuera de toda zona o sin ubicación: {{ sinZona() }}.</p>
+}

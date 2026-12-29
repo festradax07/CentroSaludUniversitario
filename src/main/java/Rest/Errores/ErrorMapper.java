@@ -7,6 +7,8 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
+import org.glassfish.jersey.server.ParamException;
+
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -20,6 +22,10 @@ public class ErrorMapper implements ExceptionMapper<Throwable> {
     @Override
     public Response toResponse(Throwable ex) {
         for (Throwable t = ex; t != null; t = t.getCause()) {
+            // Jersey responde 404 si un filtro de la URL no se puede convertir; el recurso existe, lo inválido es el dato.
+            if (t instanceof ParamException.QueryParamException q && q.getResponse().getStatus() == 404) {
+                return error(400, "Valor no válido en " + q.getParameterName());
+            }
             if (t instanceof WebApplicationException w) {
                 return error(w.getResponse().getStatus(), w.getMessage());
             }

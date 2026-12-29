@@ -73,7 +73,7 @@ public class ImportacionService {
                 continue;
             }
             vistas.add(encuesta.getUuidApi());
-            encuesta.setZona(zonas.stream().filter(z -> z.contiene(encuesta.getCoordenadas())).findFirst().orElse(null));
+            encuesta.setZona(Zona.buscar(zonas, encuesta.getCoordenadas()));
             if (encuesta.getZona() == null) sinZona++;
             jornada.addEncuesta(encuesta); // setea la FK; el cascade guarda la encuesta y sus personas
             importadas++;

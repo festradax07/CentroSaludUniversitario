@@ -24,5 +24,5 @@ Un archivo puede traer varios días: el de prueba tiene tres. Importar por jorna
 - `POST /campanias/{id}/encuestas/importar` recibe los archivos `viviendas` y `personas`.
 - Se puede repetir la importación: solo se agregan las encuestas que faltaban.
 - Las jornadas tienen que existir antes de importar.
-- Crear o modificar una zona después de importar no actualiza las encuestas ya cargadas. Falta resolverlo.
+- Crear, modificar o eliminar una zona vuelve a ubicar las encuestas ya cargadas del barrio.
 - Las encuestas sin coordenadas quedan sin zona. En el archivo de prueba son 6.

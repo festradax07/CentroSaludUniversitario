@@ -7,6 +7,7 @@
   </div>
 } @else if (auth.tieneRol('SALUD')) {
   <div class="tarjetas">
+    <mat-card><h3>Análisis</h3><p>Mapa, gráficos y tabla de las encuestas.</p><a mat-button routerLink="/analisis">Abrir</a></mat-card>
     <mat-card><h3>Campañas</h3><p>Campañas, jornadas y encuestas realizadas.</p><a mat-button routerLink="/campanias">Abrir</a></mat-card>
   </div>
 } @else {

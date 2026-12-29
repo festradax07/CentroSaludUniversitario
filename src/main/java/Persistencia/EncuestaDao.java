@@ -49,4 +49,7 @@ public interface EncuestaDao extends GenericDao<Encuesta, Long> {
 
     /** De los UUID recibidos, los que ya están guardados. */
     Set<String> findUuidsExistentes(Collection<String> uuids);
+
+    /** Encuestas de las campañas de un barrio. */
+    List<Encuesta> findByBarrio(Long barrioId);
 }

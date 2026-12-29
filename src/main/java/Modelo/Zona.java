@@ -84,4 +84,9 @@ public class Zona {
         }
         return dentro;
     }
+
+    /** La primera zona que contiene el punto, o null si no cae en ninguna. */
+    public static Zona buscar(List<Zona> zonas, GeoPoint p) {
+        return zonas.stream().filter(z -> z.contiene(p)).findFirst().orElse(null);
+    }
 }

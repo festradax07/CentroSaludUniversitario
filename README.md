@@ -34,6 +34,7 @@ La aplicación solo se puede abrir desde la misma máquina. Antes de publicarla 
 2. Crear los encuestadores y, si corresponde, la organización social.
 3. Crear la campaña y, desde su detalle, las jornadas.
 4. Importar los dos CSV de Epicollect desde el detalle de la campaña. Si falta alguna jornada, la pantalla dice de qué fecha.
+5. Para ver el mapa, los gráficos y la tabla, ingresar con un usuario del perfil Personal de Salud. El administrador no accede a esos datos.
 
 ## Comandos útiles
 

@@ -100,3 +100,28 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 .peligro {
   color: #b3261e !important;
 }
+
+/* Análisis de encuestas */
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+
+  .acciones {
+    align-items: center;
+  }
+}
+
+.panel {
+  padding: 1rem 0;
+}
+
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 1rem;
+
+  mat-card {
+    padding: 1rem;
+  }
+}

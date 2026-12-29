@@ -45,11 +45,13 @@
       <form #fz="ngForm" (ngSubmit)="guardarZona()" class="formulario una-columna">
         <mat-form-field appearance="outline">
           <mat-label>Nombre de la zona</mat-label>
-          <input matInput name="nombreZona" [(ngModel)]="z.nombre" required />
+          <input matInput name="nombreZona" [ngModel]="z.nombre" (ngModelChange)="zona.set({ id: z.id, nombre: $event, puntos: z.puntos })" required />
         </mat-form-field>
+        <p>Hacé clic en el mapa para marcar los límites, en orden. También se pueden escribir o corregir abajo.</p>
+        <app-mapa-zona [puntos]="puntosDibujados()" [otras]="otrasZonas()" [centro]="datos().ubicacion ?? null" (agregar)="agregarPunto($event)" />
         <mat-form-field appearance="outline">
           <mat-label>Límites: un punto por renglón (latitud, longitud)</mat-label>
-          <textarea matInput name="puntos" rows="5" [(ngModel)]="z.puntos" required placeholder="-34.8801, -57.8802"></textarea>
+          <textarea matInput name="puntos" rows="5" [ngModel]="z.puntos" (ngModelChange)="escribirPuntos($event)" required placeholder="-34.8801, -57.8802"></textarea>
         </mat-form-field>
         @if (errorPuntos()) {
           <p class="peligro">{{ errorPuntos() }}</p>

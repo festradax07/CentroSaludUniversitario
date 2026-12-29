@@ -23,5 +23,6 @@ export const routes: Routes = [
   { path: 'campanias/:id/editar', canActivate: [conRol('ADMIN')], loadComponent: () => import('./campanias/campania-formulario.component').then((m) => m.CampaniaFormularioComponent) },
   { path: 'campanias/:campaniaId/jornadas/nueva', canActivate: [conRol('ADMIN')], loadComponent: () => import('./jornadas/jornada-formulario.component').then((m) => m.JornadaFormularioComponent) },
   { path: 'campanias/:campaniaId/jornadas/:id', canActivate: [conRol('ADMIN')], loadComponent: () => import('./jornadas/jornada-formulario.component').then((m) => m.JornadaFormularioComponent) },
+  { path: 'analisis', canActivate: [conRol('SALUD')], loadComponent: () => import('./analisis/analisis.component').then((m) => m.AnalisisComponent) },
   { path: '**', redirectTo: '' },
 ];

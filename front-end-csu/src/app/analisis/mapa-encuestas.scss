@@ -1,0 +1,24 @@
+.mapa {
+  height: 480px;
+  isolation: isolate; // los controles de Leaflet no deben tapar los menús desplegables
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.tramo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  i {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+}

@@ -94,4 +94,10 @@ public class EncuestaDaoImp extends GenericDaoImpl<Encuesta> implements Encuesta
         return new HashSet<>(em.createQuery("SELECT e.uuidApi FROM Encuesta e WHERE e.uuidApi IN :uuids", String.class)
                 .setParameter("uuids", uuids).getResultList());
     }
+
+    @Override
+    public List<Encuesta> findByBarrio(Long barrioId) {
+        return em.createQuery("SELECT e FROM Encuesta e WHERE e.jornada.campania.barrio.id = :id", Encuesta.class)
+                .setParameter("id", barrioId).getResultList();
+    }
 }
