@@ -1,55 +1,15 @@
 package Persistencia;
 
+import jakarta.enterprise.context.RequestScoped;
 import Modelo.Barrio;
-import Modelo.Campania;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 
 import java.util.List;
 
-public class  BarrioDaoImpl implements BarrioDao{
-    @Inject
-    private EntityManager em;
+@RequestScoped
+public class BarrioDaoImpl extends GenericDaoImpl<Barrio> implements BarrioDao{
 
-    @Override
-    public void save(Barrio entity) {
-        em.getTransaction().begin();
-        em.persist(entity);
-        em.getTransaction().commit();
-    }
-
-    @Override
-    public Barrio findById(Long id) {
-        return em.find(Barrio.class, id);
-    }
-
-    @Override
-    public List<Barrio> findAll() {
-        return em.createQuery("SELECT b FROM Barrio b", Barrio.class).getResultList();
-    }
-
-    @Override
-    public void update(Barrio entity) {
-        em.getTransaction().begin();
-        em.merge(entity);
-        em.getTransaction().commit();
-    }
-
-    @Override
-    public void delete(Barrio entity) {
-        em.getTransaction().begin();
-        em.remove(em.contains(entity) ? entity : em.merge(entity));
-        em.getTransaction().commit();
-    }
-
-    @Override
-    public void deleteById(Long id) {
-        Barrio b = findById(id);
-        if (b != null) {
-            delete(b);
-        }
-    }
+    public BarrioDaoImpl() { super(Barrio.class); }
 
     @Override
     public List<Barrio> findByName(String partialName) {
@@ -64,4 +24,5 @@ public class  BarrioDaoImpl implements BarrioDao{
         String jpql = "SELECT COUNT(b) FROM Barrio b";
         return em.createQuery(jpql, Long.class).getSingleResult();
     }
+
 }

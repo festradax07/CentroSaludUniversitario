@@ -1,0 +1,35 @@
+<div class="barra">
+  <h2>Encuestadores</h2>
+  <span class="espacio"></span>
+  <a mat-flat-button routerLink="/encuestadores/nuevo">Agregar encuestador</a>
+</div>
+<div class="tabla">
+  <table mat-table [dataSource]="elementos()">
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <td mat-cell *matCellDef="let e">{{ e.nombre + ' ' + e.apellido }}</td>
+    </ng-container>
+    <ng-container matColumnDef="dni">
+      <th mat-header-cell *matHeaderCellDef>DNI</th>
+      <td mat-cell *matCellDef="let e">{{ e.dni }}</td>
+    </ng-container>
+    <ng-container matColumnDef="edad">
+      <th mat-header-cell *matHeaderCellDef>Edad</th>
+      <td mat-cell *matCellDef="let e">{{ e.edad }}</td>
+    </ng-container>
+    <ng-container matColumnDef="barrio">
+      <th mat-header-cell *matHeaderCellDef>Barrio</th>
+      <td mat-cell *matCellDef="let e">{{ e.barrio?.nombre }}</td>
+    </ng-container>
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let e" class="celda-acciones">
+        <a mat-button [routerLink]="['/encuestadores', e.id]">Editar</a>
+        <button mat-button class="peligro" (click)="eliminar(e)">Eliminar</button>
+      </td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+    <tr *matNoDataRow><td class="vacio" [attr.colspan]="columnas.length">Todavía no hay nada cargado.</td></tr>
+  </table>
+</div>

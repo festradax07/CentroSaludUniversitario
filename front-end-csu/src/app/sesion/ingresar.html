@@ -1,0 +1,17 @@
+<mat-card class="tarjeta-angosta">
+  <h2>Iniciar sesión</h2>
+  <form #f="ngForm" (ngSubmit)="ingresar()" class="formulario una-columna">
+    <mat-form-field appearance="outline">
+      <mat-label>Usuario o email</mat-label>
+      <input matInput name="identidad" [(ngModel)]="identidad" required autocomplete="username" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Contraseña</mat-label>
+      <input matInput name="password" type="password" [(ngModel)]="password" required autocomplete="current-password" />
+    </mat-form-field>
+    <div class="acciones">
+      <a mat-button routerLink="/registro">Registrarme</a>
+      <button mat-flat-button type="submit" [disabled]="f.invalid || enviando()">Ingresar</button>
+    </div>
+  </form>
+</mat-card>

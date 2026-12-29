@@ -1,0 +1,40 @@
+# Levanta la base y la aplicación. Instrucciones en README.md
+name: csu
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: csu_app
+      MYSQL_USER: csu_dba
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el archivo .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Falta DB_ROOT_PASSWORD en el archivo .env}
+    ports: ["127.0.0.1:${DB_PUERTO:-3307}:3306"]
+    volumes:
+      - db-datos:/var/lib/mysql
+    healthcheck:
+      # Por TCP: durante la inicialización MySQL solo atiende por socket y todavía no está listo
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 3s
+      retries: 40
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/csu_app?allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: csu_dba
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en el archivo .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Falta ADMIN_PASSWORD en el archivo .env}
+      TZ: America/Argentina/Buenos_Aires
+    ports: ["127.0.0.1:${PUERTO:-8088}:8080"]
+    healthcheck:
+      test: ["CMD", "curl", "-fso", "/dev/null", "http://localhost:8080/csu/openapi/openapi.json"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  db-datos:

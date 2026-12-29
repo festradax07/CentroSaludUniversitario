@@ -10,6 +10,7 @@
         <class>Modelo.EncuestaPersona</class>
         <class>Modelo.Encuestador</class>
         <class>Modelo.Barrio</class>
+        <class>Modelo.Zona</class>
         <class>Modelo.OrganizacionSocial</class>
         <class>Modelo.GeoPoint</class>
         <!--debo colocar la clase de cada una de las entidades para que manejen esta configuración de persistencia-->

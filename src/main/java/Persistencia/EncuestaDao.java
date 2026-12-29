@@ -2,11 +2,16 @@ package Persistencia;
 
 
 import Modelo.Encuesta;
+import Utils.Enums.AtencionSalud;
+import Utils.Enums.TipoVivienda;
+
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 import java.util.Date;
 
-public interface EncuestaDao extends GenericDao<Encuesta> {
+public interface EncuestaDao extends GenericDao<Encuesta, Long> {
 
     /**
      * Guardar todas las encuestas.
@@ -25,7 +30,7 @@ public interface EncuestaDao extends GenericDao<Encuesta> {
     /**
      * Buscar encuestas por tipo de vivienda.
      */
-    List<Encuesta> findByTipoVivienda(String tipoVivienda);
+    List<Encuesta> findByTipoVivienda(TipoVivienda tipoVivienda);
 
     /**
      * Contar encuestas según acceso a agua.
@@ -40,7 +45,11 @@ public interface EncuestaDao extends GenericDao<Encuesta> {
     /**
      * Contar encuestas según acceso a salud.
      */
-    Long countByAccesoSalud(Boolean accesoSalud);
+    Long countByAccesoSalud(AtencionSalud accesoSalud);
 
-    // Si necesitás, podés agregar más métodos específicos según tus filtros y consultas.
+    /** De los UUID recibidos, los que ya están guardados. */
+    Set<String> findUuidsExistentes(Collection<String> uuids);
+
+    /** Encuestas de las campañas de un barrio. */
+    List<Encuesta> findByBarrio(Long barrioId);
 }

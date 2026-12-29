@@ -1,100 +1,126 @@
 package Persistencia;
 
+import jakarta.enterprise.context.RequestScoped;
+import Dtos.Campania.ListCampaniaResponseDTO;
 import Modelo.Campania;
-
 
 import java.time.LocalDate;
 import java.util.List;
 
-
-import jakarta.enterprise.context.RequestScoped;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.Persistence;
 import jakarta.persistence.TypedQuery;
 
-public class CampaniaDaoImp implements CampaniaDao {
-    @Inject
-    private EntityManager em;
+@RequestScoped
+public class CampaniaDaoImp extends GenericDaoImpl<Campania> implements CampaniaDao {
+
+    public CampaniaDaoImp() { super(Campania.class); }
 
     @Override
-    public void save(Campania entity) {
-        em.getTransaction().begin();
-        em.persist(entity);
-        em.getTransaction().commit();
+    public List<ListCampaniaResponseDTO> findPageToListDTO(String sort, String q, int offset, int size) {
+        // Lista blanca: el ORDER BY no admite parámetros y nunca se arma con lo que manda el cliente.
+        String orderBy = switch (sort) {
+            case "nombre"        -> "c.nombre";
+            case "fechaInicio"   -> "c.fechaInicio";
+            case "fechaFin"      -> "c.fechaFin";
+            case "barrioNombre"  -> "b.nombre";
+            case "organizacion"  -> "o.nombre";
+            default              -> "c.fechaInicio DESC";
+        };
+        String jpql = """
+            SELECT new Dtos.Campania.ListCampaniaResponseDTO(
+                c.id, c.nombre,
+                (CASE WHEN :hoy BETWEEN c.fechaInicio AND c.fechaFin THEN true ELSE false END),
+                c.fechaInicio, c.fechaFin,
+                SIZE(c.jornadas),
+                (SELECT COUNT(e) FROM Encuesta e WHERE e.jornada.campania.id = c.id),
+                SIZE(c.encuestadores),
+                b.nombre, o.nombre)
+            FROM Campania c
+            LEFT JOIN c.barrio b
+            LEFT JOIN c.organizacionSocial o
+            WHERE (:q IS NULL OR :q = '' OR
+                   LOWER(c.nombre) LIKE LOWER(CONCAT('%', :q, '%')) OR
+                   LOWER(b.nombre) LIKE LOWER(CONCAT('%', :q, '%')) OR
+                   LOWER(o.nombre) LIKE LOWER(CONCAT('%', :q, '%')))
+            ORDER BY\s""" + orderBy;
+        return em.createQuery(jpql, ListCampaniaResponseDTO.class)
+                .setParameter("hoy", LocalDate.now())
+                .setParameter("q", q)
+                .setFirstResult(offset)
+                .setMaxResults(size)
+                .getResultList();
     }
 
-
-    @Override
-    public Campania findById(Long id) {
-        return em.find(Campania.class, id);
-    }
-
-    @Override
-    public List<Campania> findAll() {
-        return em.createQuery("SELECT c FROM Campania c", Campania.class).getResultList();
-    }
-
-    @Override
-    public void update(Campania entity) {
-        em.getTransaction().begin();
-        em.merge(entity);
-        em.getTransaction().commit();
-    }
-
-    @Override
-    public void delete(Campania entity) {
-        em.getTransaction().begin();
-        em.remove(em.contains(entity) ? entity : em.merge(entity));
-        em.getTransaction().commit();
-    }
-
-    @Override
-    public void deleteById(Long id) {
-        Campania c = findById(id);
-        if (c != null) {
-            delete(c);
-        }
+    public Long count(String q) {
+        String jpql = """
+      SELECT COUNT(c)
+      FROM Campania c
+      LEFT JOIN c.barrio b
+      LEFT JOIN c.organizacionSocial o
+      WHERE (:q IS NULL OR :q = '' OR
+             LOWER(c.nombre) LIKE LOWER(CONCAT('%', :q, '%')) OR
+             LOWER(b.nombre) LIKE LOWER(CONCAT('%', :q, '%')) OR
+             LOWER(o.nombre) LIKE LOWER(CONCAT('%', :q, '%')))
+    """;
+        return em.createQuery(jpql, Long.class)
+                .setParameter("q", q)
+                .getSingleResult();
     }
 
     @Override
     public List<Campania> findActiveCampaigns(LocalDate date) {
-        String jpql = "SELECT c FROM Campania c WHERE :date BETWEEN c.fechaInicio AND c.fechaFin";
+        // Considera campañas abiertas (fechaFin NULL) como activas
+        String jpql = """
+            SELECT c
+            FROM Campania c
+            WHERE c.fechaInicio <= :d
+              AND (c.fechaFin IS NULL OR :d <= c.fechaFin)
+            """;
         TypedQuery<Campania> query = em.createQuery(jpql, Campania.class);
-        query.setParameter("date", date);
+        query.setParameter("d", date);
         return query.getResultList();
     }
 
     @Override
     public List<Campania> findByName(String partialName) {
-        String jpql = "SELECT c FROM Campania c WHERE LOWER(c.nombre) LIKE LOWER(CONCAT('%', :name, '%'))";
-        TypedQuery<Campania> query = em.createQuery(jpql, Campania.class);
-        query.setParameter("name", partialName);
-        return query.getResultList();
+        String jpql = """
+            SELECT c
+            FROM Campania c
+            WHERE LOWER(c.nombre) LIKE LOWER(CONCAT('%', :name, '%'))
+            """;
+        return em.createQuery(jpql, Campania.class)
+                .setParameter("name", partialName)
+                .getResultList();
     }
 
     @Override
     public List<Campania> findByOrganization(Long organizationId) {
+        // Ajustado a c.organizacion (no organizacionSocial)
         String jpql = "SELECT c FROM Campania c WHERE c.organizacionSocial.id = :orgId";
-        TypedQuery<Campania> query = em.createQuery(jpql, Campania.class);
-        query.setParameter("orgId", organizationId);
-        return query.getResultList();
+        return em.createQuery(jpql, Campania.class)
+                .setParameter("orgId", organizationId)
+                .getResultList();
     }
 
     @Override
     public List<Campania> findByNeighborhood(Long neighborhoodId) {
-        String jpql = "SELECT c FROM Campania c JOIN c.zona z WHERE z.id = :neighborhoodId";
-        TypedQuery<Campania> query = em.createQuery(jpql, Campania.class);
-        query.setParameter("neighborhoodId", neighborhoodId);
-        return query.getResultList();
+        // Adaptado al modelo: Campania -> Zona -> Barrio
+        // Si tu Campania tiene ManyToOne Zona (c.zona), filtramos por BARRIO:
+        String jpql = """
+            SELECT c
+            FROM Campania c
+            WHERE c.barrio.id = :barrioId
+            """;
+        return em.createQuery(jpql, Campania.class)
+                .setParameter("barrioId", neighborhoodId)
+                .getResultList();
     }
 
     @Override
     public List<Campania> findWithSurveyors() {
+        // Mantengo la consulta tal cual si existe la relación c.encuestadores
+        // (si no existe en tu Entity, quitá este método o ajustalo al modelo real)
         String jpql = "SELECT DISTINCT c FROM Campania c JOIN c.encuestadores e";
-        TypedQuery<Campania> query = em.createQuery(jpql, Campania.class);
-        return query.getResultList();
+        return em.createQuery(jpql, Campania.class).getResultList();
     }
 
     @Override

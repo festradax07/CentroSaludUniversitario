@@ -3,9 +3,8 @@ package Modelo;
 import Utils.Converters.*;
 import Utils.Enums.*;
 import com.opencsv.bean.CsvBindByName;
-import com.opencsv.bean.CsvBindByPosition;
 import com.opencsv.bean.CsvCustomBindByName;
-import com.opencsv.bean.CsvCustomBindByPosition;
+import jakarta.json.bind.annotation.JsonbTransient;
 import jakarta.persistence.*;
 
 import java.util.Set;
@@ -16,6 +15,7 @@ public class EncuestaPersona {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @JsonbTransient
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "encuesta_id")
     private Encuesta encuesta;
@@ -45,7 +45,6 @@ public class EncuestaPersona {
     @CsvCustomBindByName(column = "27_20_Tiene_o_tuvo_e", converter = EnfermedadesConverter.class)
     private Set<Enfermedad> enfermedades;
 
-    @CsvBindByPosition(position = 0)
     @CsvCustomBindByName(column = "ec5_branch_owner_uuid", converter = OwnerUuidConverter.class)
     private String ownerUuid;
 
@@ -127,12 +126,10 @@ public class EncuestaPersona {
     }
 
     public String getOwnerUuid() {
-        System.out.println("Getting ownerUuid: " + ownerUuid); // Debug line
         return ownerUuid;
     }
 
     public void setOwnerUuid(String ownerUuid) {
-        System.out.println("Setting ownerUuid: " + ownerUuid); // Debug line
         this.ownerUuid = ownerUuid;
     }
     @Override

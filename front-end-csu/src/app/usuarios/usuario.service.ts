@@ -1,31 +1,15 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Usuario } from './usuario.model';
 import { Observable } from 'rxjs';
+import { CrudService, Pagina } from '../core/crud.service';
+import { Usuario, UsuarioRequest } from './usuario.model';
 
 @Injectable({ providedIn: 'root' })
-export class UsuarioService {
-  private apiUrl = 'http://localhost:8080/csu/api/usuarios'; // endpoint de usuarios
-
-  constructor(private http: HttpClient) {}
-
-  listar(): Observable<Usuario[]> {
-    return this.http.get<Usuario[]>(this.apiUrl);
+export class UsuarioService extends CrudService<Pagina<Usuario>, Usuario, UsuarioRequest> {
+  constructor() {
+    super('usuarios');
   }
 
-  crear(usuario: Usuario): Observable<void> {
-    return this.http.post<void>(this.apiUrl, usuario);
-  }
-
-  actualizar(usuario: Usuario): Observable<void> {
-    return this.http.put<void>(`${this.apiUrl}/${usuario.id}`, usuario);
-  }
-
-  eliminar(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
-  }
-
-  obtener(id: number): Observable<Usuario> {
-    return this.http.get<Usuario>(`${this.apiUrl}/${id}`);
+  cambiarEstado(id: number, habilitar: boolean): Observable<unknown> {
+    return this.http.put(`${this.url}/${id}/${habilitar ? 'habilitar' : 'deshabilitar'}`, null);
   }
 }

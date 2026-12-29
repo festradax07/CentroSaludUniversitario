@@ -1,7 +1,8 @@
 package Rest;
 
+import jakarta.annotation.security.RolesAllowed;
 import Modelo.Barrio;
-import Servicios.Negocio.BarrioService;
+import Servicios.Implementacion.BarrioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -23,12 +24,14 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Barrios", description = "Operaciones CRUD sobre barrios")
+@RolesAllowed("ADMIN")
 public class BarrioResource {
 
     @Inject
     private BarrioService barrioService;
 
     @GET
+    @RolesAllowed({"ADMIN", "SALUD"})
     @Operation(
             summary = "Listar todos los barrios",
             description = "Devuelve todos los barrios registrados.",
@@ -41,6 +44,7 @@ public class BarrioResource {
     }
 
     @GET
+    @RolesAllowed({"ADMIN", "SALUD"})
     @Path("/{id}")
     @Operation(
             summary = "Obtener un barrio por ID",
@@ -76,15 +80,8 @@ public class BarrioResource {
                                     value = """
                         {
                           "nombre": "Barrio Parque",
-                          "zonas": [
-                            {
-                              "nombre": "Zona A",
-                              "geoPoint": [
-                                { "latitud": -34.6037, "longitud": -58.3816 },
-                                { "latitud": -34.6040, "longitud": -58.3820 }
-                              ]
-                            }
-                          ]
+                          "ubicacion": { "latitud": -34.88, "longitud": -57.88 },
+                          "informacionInteres": "Cerca del Centro de Salud"
                         }
                         """
                             )
@@ -96,7 +93,6 @@ public class BarrioResource {
     )
     public Response crear(Barrio barrio) {
         barrioService.crearBarrio(barrio);
-        System.out.println("Barrio creado: " + barrio.getNombre());
         return Response.status(Response.Status.CREATED).build();
     }
 
@@ -116,14 +112,8 @@ public class BarrioResource {
                                     value = """
                         {
                           "nombre": "Barrio Parque Renovado",
-                          "zonas": [
-                            {
-                              "nombre": "Zona B",
-                              "geoPoint": [
-                                { "latitud": -34.6050, "longitud": -58.3825 }
-                              ]
-                            }
-                          ]
+                          "ubicacion": { "latitud": -34.88, "longitud": -57.88 },
+                          "informacionInteres": "Cerca del Centro de Salud"
                         }
                         """
                             )

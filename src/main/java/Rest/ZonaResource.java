@@ -1,5 +1,6 @@
 package Rest;
 
+import jakarta.annotation.security.RolesAllowed;
 import Modelo.Zona;
 import Servicios.Negocio.ZonaService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,6 +24,7 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Zonas", description = "Operaciones CRUD sobre zonas geográficas")
+@RolesAllowed("ADMIN")
 public class ZonaResource {
 
     @Inject
@@ -42,7 +44,7 @@ public class ZonaResource {
                                     value = """
                                     {
                                       "nombre": "Zona Norte",
-                                      "geoPoint": [
+                                      "polygon": [
                                         { "latitud": -34.6037, "longitud": -58.3816 },
                                         { "latitud": -34.6048, "longitud": -58.3827 }
                                       ],
@@ -64,6 +66,7 @@ public class ZonaResource {
     }
 
     @GET
+    @RolesAllowed({"ADMIN", "SALUD"})
     @Operation(
             summary = "Listar todas las zonas",
             description = "Obtiene la lista completa de zonas registradas.",
@@ -76,6 +79,7 @@ public class ZonaResource {
     }
 
     @GET
+    @RolesAllowed({"ADMIN", "SALUD"})
     @Path("/{id}")
     @Operation(
             summary = "Obtener zona por ID",
@@ -98,6 +102,7 @@ public class ZonaResource {
     }
 
     @GET
+    @RolesAllowed({"ADMIN", "SALUD"})
     @Path("/nombre/{nombre}")
     @Operation(
             summary = "Buscar zonas por nombre",
@@ -120,7 +125,7 @@ public class ZonaResource {
     }
 
     @PUT
-    @Path("/id/{id}")
+    @Path("/{id}")
     @Operation(
             summary = "Actualizar zona",
             description = "Actualiza los datos de una zona existente.",
@@ -135,7 +140,7 @@ public class ZonaResource {
                                     value = """
                                     {
                                       "nombre": "Zona Centro",
-                                      "geoPoint": [
+                                      "polygon": [
                                         { "latitud": -34.6037, "longitud": -58.3816 },
                                         { "latitud": -34.6050, "longitud": -58.3840 }
                                       ],

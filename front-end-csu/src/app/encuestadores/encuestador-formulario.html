@@ -1,0 +1,58 @@
+<mat-card class="tarjeta">
+  <h2>{{ id() ? 'Editar encuestador' : 'Nuevo encuestador' }}</h2>
+  <form #f="ngForm" (ngSubmit)="guardar()" class="formulario">
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput name="nombre" [(ngModel)]="datos().nombre" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Apellido</mat-label>
+      <input matInput name="apellido" [(ngModel)]="datos().apellido" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>DNI</mat-label>
+      <input matInput name="dni" type="number" [(ngModel)]="datos().dni" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Teléfono</mat-label>
+      <input matInput name="telefono" type="number" [(ngModel)]="datos().telefono" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de nacimiento</mat-label>
+      <input matInput name="nacimiento" type="date" [(ngModel)]="datos().fechaNacimiento" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Género</mat-label>
+      <mat-select name="genero" [(ngModel)]="datos().genero">
+        @for (g of generos; track g[0]) {
+          <mat-option [value]="g[0]">{{ g[1] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Ocupación</mat-label>
+      <mat-select name="ocupacion" [(ngModel)]="datos().ocupacion">
+        @for (o of ocupaciones; track o[0]) {
+          <mat-option [value]="o[0]">{{ o[1] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Barrio</mat-label>
+      <mat-select name="barrio" [(ngModel)]="barrioId">
+        <mat-option [value]="null">Sin barrio</mat-option>
+        @for (b of barrios(); track b.id) {
+          <mat-option [value]="b.id">{{ b.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Horas trabajadas</mat-label>
+      <input matInput name="horas" type="number" min="0" [(ngModel)]="datos().horasTrabajadas" />
+    </mat-form-field>
+    <div class="acciones">
+      <a mat-button routerLink="/encuestadores">Cancelar</a>
+      <button mat-flat-button type="submit" [disabled]="f.invalid">Guardar</button>
+    </div>
+  </form>
+</mat-card>

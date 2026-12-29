@@ -1,5 +1,10 @@
 package Modelo;
 
+import Utils.Enums.Genero;
+import Utils.Enums.Ocupacion;
+import java.time.LocalDate;
+import java.time.Period;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 
@@ -7,11 +12,14 @@ import jakarta.persistence.*;
 @Schema(description = "Entidad que representa un encuestador, heredando de Persona.")
 public class Encuestador extends Persona {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Schema(description = "ID único del encuestador", example = "1", accessMode = Schema.AccessMode.READ_ONLY)
-    private Long id;
+    @Schema(description = "Fecha de nacimiento; la edad se calcula a partir de ella", example = "1999-04-20")
+    private LocalDate fechaNacimiento;
 
+    @Enumerated(EnumType.STRING)
+    private Genero genero;
+
+    @Enumerated(EnumType.STRING)
+    private Ocupacion ocupacion;
     @ManyToOne
     @JoinColumn(name = "barrio_id")
     @Schema(description = "Barrio al que pertenece el encuestador", implementation = Barrio.class)
@@ -29,12 +37,6 @@ public class Encuestador extends Persona {
         this.horasTrabajadas = horasTrabajadas;
     }
 
-    public Long getId() {
-        return id;
-    }
-    public void setId(Long id) {
-        this.id = id;
-    }
 
     public Barrio getBarrio() {
         return barrio;
@@ -49,4 +51,17 @@ public class Encuestador extends Persona {
     public void setHorasTrabajadas(int horasTrabajadas) {
         this.horasTrabajadas = horasTrabajadas;
     }
+
+    public LocalDate getFechaNacimiento() { return fechaNacimiento; }
+    public void setFechaNacimiento(LocalDate fechaNacimiento) { this.fechaNacimiento = fechaNacimiento; }
+
+    public Integer getEdad() {
+        return fechaNacimiento == null ? null : Period.between(fechaNacimiento, LocalDate.now()).getYears();
+    }
+
+    public Genero getGenero() { return genero; }
+    public void setGenero(Genero genero) { this.genero = genero; }
+
+    public Ocupacion getOcupacion() { return ocupacion; }
+    public void setOcupacion(Ocupacion ocupacion) { this.ocupacion = ocupacion; }
 }

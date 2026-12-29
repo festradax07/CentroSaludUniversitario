@@ -1,111 +1,117 @@
 package Persistencia;
 
+import Dtos.Usuario.ListUsuarioResponseDTO;
+import Modelo.Roles;
 import Modelo.Usuario;
+import Utils.mappers.UsuarioMapper;
 import jakarta.enterprise.context.RequestScoped;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.NoResultException;
 
 import java.util.List;
+import java.util.Optional;
 
 @RequestScoped
-public class UsuarioDaoImpl implements UsuarioDao {
+public class UsuarioDaoImpl extends GenericDaoImpl<Usuario> implements UsuarioDao {
 
-    @Inject
-    private EntityManager em;
+    public UsuarioDaoImpl() { super(Usuario.class); }
 
     @Override
-    public void save(Usuario usuario) {
-        em.getTransaction().begin();
-        em.persist(usuario);
-        em.getTransaction().commit();
+    public Optional<Usuario> findByUsername(String username) {
+        List<Usuario> r = em.createQuery("SELECT u FROM Usuario u WHERE u.username = :x", Usuario.class)
+                .setParameter("x", username)
+                .setMaxResults(1)
+                .getResultList();
+        return r.stream().findFirst();
     }
 
     @Override
-    public Usuario findById(Long id) {
-        return em.find(Usuario.class, id);
+    public Optional<Usuario> findByEmail(String email) {
+        List<Usuario> r = em.createQuery("SELECT u FROM Usuario u WHERE u.email = :x", Usuario.class)
+                .setParameter("x", email)
+                .setMaxResults(1)
+                .getResultList();
+        return r.stream().findFirst();
     }
 
     @Override
-    public List<Usuario> findAll() {
-        return em.createQuery("SELECT u FROM Usuario u", Usuario.class).getResultList();
+    public Optional<Usuario> findByDni(Long dni) {
+        List<Usuario> r = em.createQuery("SELECT u FROM Usuario u WHERE u.dni = :x", Usuario.class)
+                .setParameter("x", dni)
+                .setMaxResults(1)
+                .getResultList();
+        return r.stream().findFirst();
     }
 
     @Override
-    public void update(Usuario usuario) {
-        em.getTransaction().begin();
-        em.merge(usuario);
-        em.getTransaction().commit();
+    public boolean existsByUsername(String username) {
+        Long c = em.createQuery("SELECT COUNT(u.id) FROM Usuario u WHERE u.username = :x", Long.class)
+                .setParameter("x", username)
+                .getSingleResult();
+        return c > 0;
     }
 
     @Override
-    public void delete(Usuario usuario) {
-        em.getTransaction().begin();
-        em.remove(em.contains(usuario) ? usuario : em.merge(usuario));
-        em.getTransaction().commit();
+    public boolean existsByEmail(String email) {
+        Long c = em.createQuery("SELECT COUNT(u.id) FROM Usuario u WHERE u.email = :x", Long.class)
+                .setParameter("x", email)
+                .getSingleResult();
+        return c > 0;
     }
 
     @Override
-    public void deleteById(Long id) {
-        Usuario usuario = findById(id);
-        if (usuario != null) {
-            delete(usuario); // ya hace begin/commit
-        }
+    public boolean existsByDni(Long dni) {
+        Long c = em.createQuery("SELECT COUNT(u.id) FROM Usuario u WHERE u.dni = :x", Long.class)
+                .setParameter("x", dni)
+                .getSingleResult();
+        return c > 0;
     }
 
     @Override
-    public Usuario findByUsername(String username) {
-        try {
-            return em.createQuery("SELECT u FROM Usuario u WHERE u.username = :username", Usuario.class)
-                    .setParameter("username", username)
-                    .getSingleResult();
-        } catch (NoResultException e) {
-            return null;
-        }
+    public Optional<Usuario> findByIdentity(String identity) {
+        // intenta email, si no username
+        Optional<Usuario> byEmail = findByEmail(identity);
+        return byEmail.isPresent() ? byEmail : findByUsername(identity);
     }
 
     @Override
-    public Usuario findByEmail(String email) {
-        try {
-            return em.createQuery("SELECT u FROM Usuario u WHERE u.email = :email", Usuario.class)
-                    .setParameter("email", email)
-                    .getSingleResult();
-        } catch (NoResultException e) {
-            return null;
-        }
+    public List<ListUsuarioResponseDTO> findPageToListDTO(String sort, String q, Boolean habilitado, int offset, int size) {
+        // Lista blanca: el ORDER BY no admite parámetros y nunca se arma con lo que manda el cliente.
+        String orderBy = switch (sort) {
+            case "username" -> "u.username";
+            case "email" -> "u.email";
+            default -> "u.id";
+        };
+        String jpql = """
+            SELECT u FROM Usuario u
+            WHERE (:habilitado IS NULL OR u.enabled = :habilitado) AND (:q IS NULL OR :q = '' OR
+                   LOWER(u.username) LIKE LOWER(CONCAT('%', :q, '%')) OR
+                   LOWER(u.email) LIKE LOWER(CONCAT('%', :q, '%')))
+            ORDER BY\s""" + orderBy;
+        return em.createQuery(jpql, Usuario.class)
+                .setParameter("q", q)
+                .setParameter("habilitado", habilitado)
+                .setFirstResult(offset)
+                .setMaxResults(size)
+                .getResultList().stream().map(UsuarioMapper::toList).toList();
     }
 
     @Override
-    public Usuario findByDni(Long dni) {
-        try {
-            return em.createQuery("SELECT u FROM Usuario u WHERE u.dni = :dni", Usuario.class)
-                    .setParameter("dni", dni)
-                    .getSingleResult();
-        } catch (NoResultException e) {
-            return null;
-        }
+    public long count(String q, Boolean habilitado) {
+        Long c = em.createQuery("""
+            SELECT COUNT(u.id)
+            FROM Usuario u
+            WHERE (:habilitado IS NULL OR u.enabled = :habilitado) AND (:q IS NULL OR :q = '' OR
+                   LOWER(u.username) LIKE LOWER(CONCAT('%', :q, '%')) OR
+                   LOWER(u.email) LIKE LOWER(CONCAT('%', :q, '%')))
+        """, Long.class)
+                .setParameter("q", q)
+                .setParameter("habilitado", habilitado)
+                .getSingleResult();
+        return c;
     }
 
     @Override
-    public void habilitarUsuario(Long id) {
-        em.getTransaction().begin();
-        Usuario usuario = findById(id);
-        if (usuario != null) {
-            usuario.setEnabled(true);
-            em.merge(usuario);
-        }
-        em.getTransaction().commit();
-    }
-
-    @Override
-    public void deshabilitarUsuario(Long id) {
-        em.getTransaction().begin();
-        Usuario usuario = findById(id);
-        if (usuario != null) {
-            usuario.setEnabled(false);
-            em.merge(usuario);
-        }
-        em.getTransaction().commit();
+    public boolean existsByRol(Roles rol) {
+        return em.createQuery("SELECT COUNT(u) FROM Usuario u WHERE u.rol = :rol", Long.class)
+                .setParameter("rol", rol).getSingleResult() > 0;
     }
 }
-

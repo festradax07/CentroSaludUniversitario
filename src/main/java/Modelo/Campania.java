@@ -1,10 +1,16 @@
 package Modelo;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
+
+import static jakarta.persistence.FetchType.LAZY;
 
 @Entity
 public class Campania {
@@ -12,40 +18,26 @@ public class Campania {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String nombre;
-    private String rutaArchivoEncuesta; // la idea es que el archivo esté subido en un servicio aparte, para consumirse de forma externa (google cloud, amazon s3, etc)
-    @ManyToMany
-    private List<Barrio> zona;
+    @ManyToOne(fetch = LAZY, optional = false)
+    @JoinColumn(name = "barrio_id", nullable = false)
+    private Barrio barrio;
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
-    @ManyToOne
-    @JoinColumn(name = "barrio_id")
-    private Barrio barrio;
-
-    @OneToMany(mappedBy = "campania", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Jornada> jornadas;
-
     @ManyToMany
-    @JoinTable(
-            name = "campania_encuestador",
+    @JoinTable(name = "campania_encuestador",
             joinColumns = @JoinColumn(name = "campania_id"),
-            inverseJoinColumns = @JoinColumn(name = "encuestador_id")
-    )
-    private List<Encuestador> encuestadores;
-
+            inverseJoinColumns = @JoinColumn(name = "encuestador_id"))
+    private Set<Encuestador> encuestadores = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "campania", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("fecha")
+    private List<Jornada> jornadas = new ArrayList<>();
     @ManyToOne
     @JoinColumn(name = "organizacion_social_id")
     private OrganizacionSocial organizacionSocial;
+    @Version
+    private Long version;
 
     public Campania() {
-    }
-    public Campania(String nombre, String archivoEncuesta, List<Barrio> zona, LocalDate fechaInicio, LocalDate fechaFin, List<Encuestador> encuestadores, OrganizacionSocial organizacionSocial) {
-        this.nombre = nombre;
-        this.rutaArchivoEncuesta = archivoEncuesta;
-        this.zona = zona;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.encuestadores = encuestadores;
-        this.organizacionSocial = organizacionSocial;
     }
     public String getNombre() {
         return nombre;
@@ -53,11 +45,11 @@ public class Campania {
     public void setNombre(String nombre) {
         this.nombre = nombre;
     }
-    public List<Barrio> getZona() {
-        return zona;
+    public Barrio getBarrio() {
+        return barrio;
     }
-    public void setZona(List<Barrio> zona) {
-        this.zona = zona;
+    public void setBarrio(Barrio barrio) {
+        this.barrio = barrio;
     }
     public LocalDate getFechaInicio() {
         return fechaInicio;
@@ -71,10 +63,10 @@ public class Campania {
     public void setFechaFin(LocalDate fechaFin) {
         this.fechaFin = fechaFin;
     }
-    public List<Encuestador> getEncuestadores() {
+    public Set<Encuestador> getEncuestadores() {
         return encuestadores;
     }
-    public void setEncuestadores(List<Encuestador> encuestadores) {
+    public void setEncuestadores(Set<Encuestador> encuestadores) {
         this.encuestadores = encuestadores;
     }
     public OrganizacionSocial getOrganizacionSocial() {
@@ -82,6 +74,26 @@ public class Campania {
     }
     public void setOrganizacionSocial(OrganizacionSocial organizacionSocial) {
         this.organizacionSocial = organizacionSocial;
+    }
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
+    }
+
+    /** Una campaña está activa si hoy cae dentro de su rango de fechas. */
+    public boolean isActiva() {
+        LocalDate hoy = LocalDate.now();
+        return fechaInicio != null && !hoy.isBefore(fechaInicio)
+                && (fechaFin == null || !hoy.isAfter(fechaFin));
+    }
+
+    // Helpers de la relación bidireccional: el lado dueño es Jornada, por eso hay que setearlo.
+    public void addJornada(Jornada jornada) {
+        jornadas.add(jornada);
+        jornada.setCampania(this);
     }
 
     public List<Jornada> getJornadas() {
@@ -92,13 +104,6 @@ public class Campania {
         this.jornadas = jornadas;
     }
 
-    public String getRutaArchivoEncuesta() {
-        return rutaArchivoEncuesta;
-    }
-
-    public void setRutaArchivoEncuesta(String rutaArchivoEncuesta) {
-        this.rutaArchivoEncuesta = rutaArchivoEncuesta;
-    }
 
     public Long getId() {
         return id;

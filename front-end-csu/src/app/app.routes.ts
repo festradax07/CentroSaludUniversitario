@@ -1,32 +1,28 @@
 import { Routes } from '@angular/router';
+import { conRol } from './core/auth.guard';
 
-//export const routes: Routes = [];
-import { UsuarioListadoComponent } from './usuarios/usuario-listado/usuario-listado.component';
-import { UsuarioFormularioComponent } from './usuarios/usuario-formulario/usuario-formulario.component';
-import { UsuarioEditarComponent } from './usuarios/usuario-editar/usuario-editar.component';
-import { CampaniaListadoComponent } from './campañas/campania-listado/campania-listado.component';
-import { CampaniaEditarComponent } from './campañas/campania-editar/campania-editar.component';
-import { CampaniaFormularioComponent } from './campañas/campania-formulario/campania-formulario.component';
-import { JornadaListadoComponent } from './jornadas/jornada-listado/jornada-listado.component';
-import { JornadaFormularioComponent } from './jornadas/jornada-formulario/jornada-formulario.component';
-import { EncuestadorFormularioComponent } from './encuestadores/encuestador-formulario/encuestador-formulario.component';
-import { EncuestadorEditarComponent } from './encuestadores/encuestador-editar/encuestador-editar.component';
-import { EncuestadorListadoComponent } from './encuestadores/encuestador-listado/encuestador-listado.component';
-import { JornadaEditarComponent } from './jornadas/jornada-editar/jornada-editar.component';
 export const routes: Routes = [
-  { path: '', redirectTo: 'usuarios', pathMatch: 'full' },
-  { path: 'usuarios', component: UsuarioListadoComponent },
-  { path: 'usuarios/nuevo', component: UsuarioFormularioComponent },
-  { path: 'usuarios/editar/:id', component: UsuarioEditarComponent },
-  { path: 'campanias', component: CampaniaListadoComponent },
-  { path: 'campanias/nueva', component: CampaniaFormularioComponent },
-  { path: 'campanias/editar/:id', component: CampaniaEditarComponent },
-  { path: 'jornadas', component: JornadaListadoComponent },
-  { path: 'jornadas/nueva', component:JornadaFormularioComponent},
-  {path: 'jornadas/editar/:id', component:JornadaEditarComponent},
-  { path: 'encuestadores', component: EncuestadorListadoComponent },
-  { path: 'encuestadores/nuevo', component: EncuestadorFormularioComponent },
-  { path: 'encuestadores/editar/:id', component: EncuestadorEditarComponent },
-
+  { path: 'ingresar', loadComponent: () => import('./sesion/ingresar.component').then((m) => m.IngresarComponent) },
+  { path: 'registro', loadComponent: () => import('./sesion/registro.component').then((m) => m.RegistroComponent) },
+  { path: '', pathMatch: 'full', canActivate: [conRol()], loadComponent: () => import('./sesion/inicio.component').then((m) => m.InicioComponent) },
+  { path: 'usuarios', canActivate: [conRol('ADMIN')], loadComponent: () => import('./usuarios/usuario-listado.component').then((m) => m.UsuarioListadoComponent) },
+  { path: 'usuarios/nuevo', canActivate: [conRol('ADMIN')], loadComponent: () => import('./usuarios/usuario-formulario.component').then((m) => m.UsuarioFormularioComponent) },
+  { path: 'usuarios/:id', canActivate: [conRol('ADMIN')], loadComponent: () => import('./usuarios/usuario-formulario.component').then((m) => m.UsuarioFormularioComponent) },
+  { path: 'barrios', canActivate: [conRol('ADMIN')], loadComponent: () => import('./barrios/barrio-listado.component').then((m) => m.BarrioListadoComponent) },
+  { path: 'barrios/nuevo', canActivate: [conRol('ADMIN')], loadComponent: () => import('./barrios/barrio-formulario.component').then((m) => m.BarrioFormularioComponent) },
+  { path: 'barrios/:id', canActivate: [conRol('ADMIN')], loadComponent: () => import('./barrios/barrio-formulario.component').then((m) => m.BarrioFormularioComponent) },
+  { path: 'organizaciones', canActivate: [conRol('ADMIN')], loadComponent: () => import('./organizaciones/organizacion-listado.component').then((m) => m.OrganizacionListadoComponent) },
+  { path: 'organizaciones/nuevo', canActivate: [conRol('ADMIN')], loadComponent: () => import('./organizaciones/organizacion-formulario.component').then((m) => m.OrganizacionFormularioComponent) },
+  { path: 'organizaciones/:id', canActivate: [conRol('ADMIN')], loadComponent: () => import('./organizaciones/organizacion-formulario.component').then((m) => m.OrganizacionFormularioComponent) },
+  { path: 'encuestadores', canActivate: [conRol('ADMIN')], loadComponent: () => import('./encuestadores/encuestador-listado.component').then((m) => m.EncuestadorListadoComponent) },
+  { path: 'encuestadores/nuevo', canActivate: [conRol('ADMIN')], loadComponent: () => import('./encuestadores/encuestador-formulario.component').then((m) => m.EncuestadorFormularioComponent) },
+  { path: 'encuestadores/:id', canActivate: [conRol('ADMIN')], loadComponent: () => import('./encuestadores/encuestador-formulario.component').then((m) => m.EncuestadorFormularioComponent) },
+  { path: 'campanias', canActivate: [conRol('ADMIN', 'SALUD')], loadComponent: () => import('./campanias/campania-listado.component').then((m) => m.CampaniaListadoComponent) },
+  { path: 'campanias/nueva', canActivate: [conRol('ADMIN')], loadComponent: () => import('./campanias/campania-formulario.component').then((m) => m.CampaniaFormularioComponent) },
+  { path: 'campanias/:id', canActivate: [conRol('ADMIN', 'SALUD')], loadComponent: () => import('./campanias/campania-detalle.component').then((m) => m.CampaniaDetalleComponent) },
+  { path: 'campanias/:id/editar', canActivate: [conRol('ADMIN')], loadComponent: () => import('./campanias/campania-formulario.component').then((m) => m.CampaniaFormularioComponent) },
+  { path: 'campanias/:campaniaId/jornadas/nueva', canActivate: [conRol('ADMIN')], loadComponent: () => import('./jornadas/jornada-formulario.component').then((m) => m.JornadaFormularioComponent) },
+  { path: 'campanias/:campaniaId/jornadas/:id', canActivate: [conRol('ADMIN')], loadComponent: () => import('./jornadas/jornada-formulario.component').then((m) => m.JornadaFormularioComponent) },
+  { path: 'analisis', canActivate: [conRol('SALUD')], loadComponent: () => import('./analisis/analisis.component').then((m) => m.AnalisisComponent) },
+  { path: '**', redirectTo: '' },
 ];
-

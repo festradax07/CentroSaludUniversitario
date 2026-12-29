@@ -1,0 +1,57 @@
+<mat-card class="tarjeta">
+  <h2>Registrarme</h2>
+  @if (mensaje()) {
+    <p>{{ mensaje() }}</p>
+    <div class="acciones"><a mat-flat-button routerLink="/ingresar">Volver al ingreso</a></div>
+  } @else {
+    <p>Un administrador tiene que habilitar la cuenta antes de que puedas ingresar.</p>
+    <form #f="ngForm" (ngSubmit)="registrar()" class="formulario">
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput name="nombre" [(ngModel)]="datos.nombre" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Apellido</mat-label>
+        <input matInput name="apellido" [(ngModel)]="datos.apellido" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>DNI</mat-label>
+        <input matInput name="dni" type="number" [(ngModel)]="datos.dni" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Teléfono</mat-label>
+        <input matInput name="telefono" type="number" [(ngModel)]="datos.telefono" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput name="email" type="email" email [(ngModel)]="datos.email" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Perfil</mat-label>
+        <mat-select name="rol" [(ngModel)]="datos.rol" required>
+          <mat-option value="SALUD">Personal de salud</mat-option>
+          <mat-option value="REFERENTE">Referente de organización social</mat-option>
+        </mat-select>
+      </mat-form-field>
+      @if (datos.rol === 'SALUD') {
+        <mat-form-field appearance="outline">
+          <mat-label>Matrícula (opcional)</mat-label>
+          <input matInput name="matricula" type="number" [(ngModel)]="datos.matricula" />
+        </mat-form-field>
+      }
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre de usuario</mat-label>
+        <input matInput name="username" [(ngModel)]="datos.username" required minlength="3" maxlength="30" autocomplete="username" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <input matInput name="password" type="password" [(ngModel)]="datos.password" required minlength="8" autocomplete="new-password" />
+        <mat-hint>8 caracteres o más</mat-hint>
+      </mat-form-field>
+      <div class="acciones">
+        <a mat-button routerLink="/ingresar">Cancelar</a>
+        <button mat-flat-button type="submit" [disabled]="f.invalid || enviando()">Enviar</button>
+      </div>
+    </form>
+  }
+</mat-card>

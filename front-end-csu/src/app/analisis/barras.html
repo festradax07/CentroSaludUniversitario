@@ -1,0 +1,16 @@
+<h3>{{ titulo() }}</h3>
+@if (nota()) {
+  <p class="nota">{{ nota() }}</p>
+}
+<table>
+  <caption class="cdk-visually-hidden">{{ titulo() }}</caption>
+  @for (f of filas(); track f.nombre) {
+    <tr [title]="f.nombre + ': ' + f.cantidad + ' (' + f.porcentaje + ' %)'">
+      <th scope="row">{{ f.nombre }}</th>
+      <td class="pista"><div class="marca" [style.width.%]="f.ancho"></div></td>
+      <td class="valor">{{ f.cantidad }} <span class="nota">{{ f.porcentaje }} %</span></td>
+    </tr>
+  } @empty {
+    <tr><td>Sin resultados</td></tr>
+  }
+</table>

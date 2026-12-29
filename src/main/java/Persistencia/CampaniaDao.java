@@ -1,15 +1,13 @@
 package Persistencia;
 
+import Dtos.Campania.ListCampaniaResponseDTO;
 import Modelo.Campania;
 
 import java.time.LocalDate;
 import java.util.List;
 
-public interface CampaniaDao extends GenericDao<Campania> /* extends GenericDao<Campania> si querés */ {
+public interface CampaniaDao extends GenericDao<Campania,Long> /* extends GenericDao<Campania> si querés */ {
 
-    /**
-     * Find campaigns active within a date range (e.g. campaigns currently ongoing).
-     */
     List<Campania> findActiveCampaigns(LocalDate date);
 
     /**
@@ -33,8 +31,10 @@ public interface CampaniaDao extends GenericDao<Campania> /* extends GenericDao<
     List<Campania> findWithSurveyors();
 
     /**
-     * Count total number of campaigns.
+     * Count total number of campaigns with q as name.
      */
     Long countCampaigns();
+    Long count(String q);
+    List<ListCampaniaResponseDTO> findPageToListDTO(String sort, String q, int offset, int size);
 
 }

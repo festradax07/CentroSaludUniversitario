@@ -1,0 +1,29 @@
+<mat-card class="tarjeta">
+  <h2>{{ id() ? 'Editar organización' : 'Nueva organización' }}</h2>
+  <form #f="ngForm" (ngSubmit)="guardar()" class="formulario">
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput name="nombre" [(ngModel)]="datos().nombre" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Domicilio</mat-label>
+      <input matInput name="domicilio" [(ngModel)]="datos().domicilio" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Barrio donde actúa</mat-label>
+      <mat-select name="barrio" [(ngModel)]="barrioId" required>
+        @for (b of barrios(); track b.id) {
+          <mat-option [value]="b.id">{{ b.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Actividad principal</mat-label>
+      <input matInput name="actividad" [(ngModel)]="datos().actividadPrincipal" required />
+    </mat-form-field>
+    <div class="acciones">
+      <a mat-button routerLink="/organizaciones">Cancelar</a>
+      <button mat-flat-button type="submit" [disabled]="f.invalid">Guardar</button>
+    </div>
+  </form>
+</mat-card>

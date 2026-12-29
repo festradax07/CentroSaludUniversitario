@@ -1,110 +1,103 @@
 package Persistencia;
 
+import jakarta.enterprise.context.RequestScoped;
 import Modelo.Encuesta;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.TypedQuery;
+import Utils.Enums.AtencionSalud;
+import Utils.Enums.TipoVivienda;
 
 import java.util.Date;
 import java.util.List;
 
-public class EncuestaDaoImp implements EncuestaDao {
-    @Inject
-    private EntityManager em;
 
-    @Override
-    public void save(Encuesta entity) {
-        em.getTransaction().begin();
-        em.persist(entity);
-        em.getTransaction().commit();
-    }
+import java.time.*;
+import java.util.*;
+
+@RequestScoped
+public class EncuestaDaoImp extends GenericDaoImpl<Encuesta> implements EncuestaDao {
+
+    public EncuestaDaoImp() { super(Encuesta.class); }
+
     @Override
     public void saveAll(List<Encuesta> entities) {
-        em.getTransaction().begin();
-        for (Encuesta entity : entities) {
-            em.persist(entity);
-        }
-        em.getTransaction().commit();
-    }
-    @Override
-    public Encuesta findById(Long id) {
-        return em.find(Encuesta.class, id);
+        entities.forEach(em::persist);
     }
 
-    @Override
-    public List<Encuesta> findAll() {
-        return em.createQuery("SELECT e FROM Encuesta e", Encuesta.class).getResultList();
-    }
-
-    @Override
-    public void update(Encuesta entity) {
-        em.getTransaction().begin();
-        em.merge(entity);
-        em.getTransaction().commit();
-    }
-
-    @Override
-    public void delete(Encuesta entity) {
-        em.getTransaction().begin();
-        em.remove(em.contains(entity) ? entity : em.merge(entity));
-        em.getTransaction().commit();
-    }
-
-    @Override
-    public void deleteById(Long id) {
-        Encuesta e = findById(id);
-        if (e != null) {
-            delete(e);
-        }
-    }
-
-    // Nuevos métodos adaptados
+    // -------- Adaptados a tu entidad --------
 
     @Override
     public List<Encuesta> findByFechaCreacion(Date fecha) {
-        String jpql = "SELECT e FROM Encuesta e WHERE DATE(e.fechaCreacion) = DATE(:fecha)";
-        TypedQuery<Encuesta> query = em.createQuery(jpql, Encuesta.class);
-        query.setParameter("fecha", fecha);
-        return query.getResultList();
+        // Rango [00:00, 24:00) del día de 'fecha' (zona sistema)
+        LocalDate ld = Instant.ofEpochMilli(fecha.getTime())
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
+        Date start = Date.from(ld.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        Date end   = Date.from(ld.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant());
+
+        String jpql = """
+            SELECT e
+            FROM Encuesta e
+            WHERE e.fechaCreacion >= :start
+              AND e.fechaCreacion <  :end
+            ORDER BY e.fechaCreacion DESC
+            """;
+        return em.createQuery(jpql, Encuesta.class)
+                .setParameter("start", start)
+                .setParameter("end", end)
+                .getResultList();
     }
 
     @Override
     public List<Encuesta> findByUuidApi(String uuidApi) {
+        // Asegurate de que 'uuidApi' existe en tu Entity Encuesta
         String jpql = "SELECT e FROM Encuesta e WHERE e.uuidApi = :uuidApi";
-        TypedQuery<Encuesta> query = em.createQuery(jpql, Encuesta.class);
-        query.setParameter("uuidApi", uuidApi);
-        return query.getResultList();
+        return em.createQuery(jpql, Encuesta.class)
+                .setParameter("uuidApi", uuidApi)
+                .getResultList();
     }
 
     @Override
-    public List<Encuesta> findByTipoVivienda(String tipoVivienda) {
-        String jpql = "SELECT e FROM Encuesta e WHERE e.tipoVivienda = :tipoVivienda";
-        TypedQuery<Encuesta> query = em.createQuery(jpql, Encuesta.class);
-        query.setParameter("tipoVivienda", tipoVivienda);
-        return query.getResultList();
+    public List<Encuesta> findByTipoVivienda(TipoVivienda tipoVivienda) {
+        String jpql = "SELECT e FROM Encuesta e WHERE e.tipoVivienda = :tipo";
+        return em.createQuery(jpql, Encuesta.class)
+                .setParameter("tipo", tipoVivienda)
+                .getResultList();
     }
 
     @Override
     public Long countByAccesoAgua(Boolean accesoAgua) {
-        String jpql = "SELECT COUNT(e) FROM Encuesta e WHERE e.accesoAgua = :accesoAgua";
-        TypedQuery<Long> query = em.createQuery(jpql, Long.class);
-        query.setParameter("accesoAgua", accesoAgua);
-        return query.getSingleResult();
+        String jpql = "SELECT COUNT(e) FROM Encuesta e WHERE e.accesoAgua = :v";
+        return em.createQuery(jpql, Long.class)
+                .setParameter("v", accesoAgua)
+                .getSingleResult();
     }
 
     @Override
     public Long countByAguaPotable(Boolean aguaPotable) {
-        String jpql = "SELECT COUNT(e) FROM Encuesta e WHERE e.aguaPotable = :aguaPotable";
-        TypedQuery<Long> query = em.createQuery(jpql, Long.class);
-        query.setParameter("aguaPotable", aguaPotable);
-        return query.getSingleResult();
+        String jpql = "SELECT COUNT(e) FROM Encuesta e WHERE e.aguaPotable = :v";
+        return em.createQuery(jpql, Long.class)
+                .setParameter("v", aguaPotable)
+                .getSingleResult();
+    }
+
+    // Reemplazo de countByAccesoSalud(Boolean) por set membership real:
+    @Override
+    public Long countByAccesoSalud(AtencionSalud tipo) {
+        String jpql = "SELECT COUNT(e) FROM Encuesta e WHERE :t MEMBER OF e.atencionSalud";
+        return em.createQuery(jpql, Long.class)
+                .setParameter("t", tipo)
+                .getSingleResult();
     }
 
     @Override
-    public Long countByAccesoSalud(Boolean accesoSalud) {
-        String jpql = "SELECT COUNT(e) FROM Encuesta e WHERE e.accesoSalud = :accesoSalud";
-        TypedQuery<Long> query = em.createQuery(jpql, Long.class);
-        query.setParameter("accesoSalud", accesoSalud);
-        return query.getSingleResult();
+    public Set<String> findUuidsExistentes(Collection<String> uuids) {
+        if (uuids.isEmpty()) return new HashSet<>();
+        return new HashSet<>(em.createQuery("SELECT e.uuidApi FROM Encuesta e WHERE e.uuidApi IN :uuids", String.class)
+                .setParameter("uuids", uuids).getResultList());
+    }
+
+    @Override
+    public List<Encuesta> findByBarrio(Long barrioId) {
+        return em.createQuery("SELECT e FROM Encuesta e WHERE e.jornada.campania.barrio.id = :id", Encuesta.class)
+                .setParameter("id", barrioId).getResultList();
     }
 }

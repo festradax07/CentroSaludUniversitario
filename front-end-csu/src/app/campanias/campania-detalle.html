@@ -1,0 +1,74 @@
+@if (campania(); as c) {
+  <mat-card class="tarjeta">
+    <div class="barra">
+      <h2>{{ c.nombre }}</h2>
+      <span class="espacio"></span>
+      @if (auth.tieneRol('ADMIN')) {
+        <a mat-button [routerLink]="['/campanias', c.id, 'editar']">Editar</a>
+      }
+    </div>
+    <p>{{ c.barrio.nombre }}, del {{ c.fechaInicio | date: 'dd/MM/yyyy' }} al {{ c.fechaFin | date: 'dd/MM/yyyy' }}</p>
+    @if (c.organizacionSocial) {
+      <p>Organización: {{ c.organizacionSocial.nombre }}</p>
+    }
+    <p>Encuestadores: {{ nombres(c.encuestadores) }}</p>
+  </mat-card>
+
+  <mat-card class="tarjeta">
+    <div class="barra">
+      <h2>Jornadas</h2>
+      <span class="espacio"></span>
+      @if (auth.tieneRol('ADMIN')) {
+        <a mat-flat-button [routerLink]="['/campanias', c.id, 'jornadas', 'nueva']">Agregar jornada</a>
+      }
+    </div>
+    @for (j of c.jornadas; track j.id) {
+      <div class="barra renglon">
+        <div>
+          <strong>{{ j.fecha | date: 'dd/MM/yyyy' }}, {{ j.horaInicio }} a {{ j.horaFin }}</strong>
+          <div>Zonas: {{ nombres(j.zonas) }}. Encuestadores: {{ nombres(j.encuestadores) }}.</div>
+        </div>
+        <span class="espacio"></span>
+        <span>{{ j.cantidadEncuestas }} {{ j.cantidadEncuestas === 1 ? 'encuesta' : 'encuestas' }}</span>
+        @if (auth.tieneRol('ADMIN')) {
+          <a mat-button [routerLink]="['/campanias', c.id, 'jornadas', j.id]">Editar</a>
+          <button mat-button class="peligro" (click)="eliminarJornada(j)">Eliminar</button>
+        }
+      </div>
+    } @empty {
+      <p>Esta campaña todavía no tiene jornadas.</p>
+    }
+  </mat-card>
+
+  @if (auth.tieneRol('ADMIN')) {
+    <mat-card class="tarjeta">
+      <h2>Importar encuestas</h2>
+      <p>Subí los dos CSV que exporta Epicollect. Cada encuesta se asigna a la jornada de su fecha.</p>
+      <div class="formulario">
+        <label>Viviendas<input type="file" accept=".csv" (change)="elegir($event, viviendas)" /></label>
+        <label>Personas<input type="file" accept=".csv" (change)="elegir($event, personas)" /></label>
+        <div class="acciones">
+          <button mat-flat-button [disabled]="!viviendas() || !personas() || importando()" (click)="importar()">
+            {{ importando() ? 'Importando…' : 'Importar' }}
+          </button>
+        </div>
+      </div>
+      @if (resultado(); as r) {
+        <div class="resultado" role="status">
+          <strong>Encuestas importadas: {{ r.importadas }} (personas: {{ r.personasImportadas }})</strong>
+          <ul>
+            @if (r.repetidas) { <li>Ya estaban cargadas: {{ r.repetidas }}</li> }
+            @if (r.noRealizadas) { <li>Entrevistas no realizadas: {{ r.noRealizadas }}</li> }
+            @if (r.sinZona) { <li>Importadas sin zona: {{ r.sinZona }}</li> }
+            @for (s of r.sinJornada; track s.fecha) {
+              <li>Sin importar por falta de jornada el {{ s.fecha | date: 'dd/MM/yyyy' }}: {{ s.cantidad }}</li>
+            }
+          </ul>
+          @if (r.sinJornada.length) {
+            <p>Agregá esas jornadas y volvé a subir los mismos archivos: las encuestas ya cargadas no se repiten.</p>
+          }
+        </div>
+      }
+    </mat-card>
+  }
+}

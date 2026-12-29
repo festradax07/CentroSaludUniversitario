@@ -1,0 +1,62 @@
+<mat-card class="tarjeta">
+  <h2>{{ id() ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+  <form #f="ngForm" (ngSubmit)="guardar()" class="formulario">
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput name="nombre" [(ngModel)]="datos().nombre" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Apellido</mat-label>
+      <input matInput name="apellido" [(ngModel)]="datos().apellido" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>DNI</mat-label>
+      <input matInput name="dni" type="number" [(ngModel)]="datos().dni" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Teléfono</mat-label>
+      <input matInput name="telefono" type="number" [(ngModel)]="datos().telefono" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Email</mat-label>
+      <input matInput name="email" type="email" email [(ngModel)]="datos().email" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre de usuario</mat-label>
+      <input matInput name="username" [(ngModel)]="datos().username" required minlength="3" maxlength="30" autocomplete="off" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ id() ? 'Contraseña nueva (opcional)' : 'Contraseña' }}</mat-label>
+      <input matInput name="password" type="password" [(ngModel)]="datos().password" [required]="!id()" minlength="8" autocomplete="new-password" />
+      <mat-hint>8 caracteres o más</mat-hint>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Rol</mat-label>
+      <mat-select name="rol" [(ngModel)]="datos().rol" required>
+        <mat-option value="ADMIN">Administrador</mat-option>
+        <mat-option value="SALUD">Personal de salud</mat-option>
+        <mat-option value="REFERENTE">Referente de organización social</mat-option>
+      </mat-select>
+    </mat-form-field>
+    @if (datos().rol === 'SALUD') {
+      <mat-form-field appearance="outline">
+        <mat-label>Matrícula (opcional)</mat-label>
+        <input matInput name="matricula" type="number" [(ngModel)]="datos().matricula" />
+      </mat-form-field>
+    }
+    @if (datos().rol === 'REFERENTE') {
+      <mat-form-field appearance="outline">
+        <mat-label>Organización social</mat-label>
+        <mat-select name="organizacion" [(ngModel)]="datos().organizacionSocialId" required>
+          @for (o of organizaciones(); track o.id) {
+            <mat-option [value]="o.id">{{ o.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+    <div class="acciones">
+      <a mat-button routerLink="/usuarios">Cancelar</a>
+      <button mat-flat-button type="submit" [disabled]="f.invalid">Guardar</button>
+    </div>
+  </form>
+</mat-card>

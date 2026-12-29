@@ -1,12 +1,21 @@
-import { Campania } from '../campañas/campania.model';
+import { Referencia } from '../core/crud.service';
 
 export interface Jornada {
-  id?: number;
-  fecha: string;         // formato yyyy-MM-dd
-  horaInicio: string;    // formato HH:mm
-  horaFin: string;       // formato HH:mm
-  campania: {
-    id: number;
-  };
+  id: number;
+  campania: Referencia;
+  fecha: string; // yyyy-MM-dd
+  horaInicio: string; // HH:mm
+  horaFin: string; // HH:mm
+  zonas: Referencia[];
+  encuestadores: Referencia[];
+  cantidadEncuestas: number;
 }
 
+export interface JornadaRequest {
+  campaniaId: number;
+  fecha: string;
+  horaInicio: string;
+  horaFin: string;
+  zonaIds: number[];
+  encuestadorIds: number[];
+}

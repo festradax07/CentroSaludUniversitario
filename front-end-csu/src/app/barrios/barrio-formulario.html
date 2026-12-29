@@ -1,0 +1,66 @@
+<mat-card class="tarjeta">
+  <h2>{{ id() ? 'Editar barrio' : 'Nuevo barrio' }}</h2>
+  <form #f="ngForm" (ngSubmit)="guardar()" class="formulario">
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput name="nombre" [(ngModel)]="datos().nombre" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Latitud</mat-label>
+      <input matInput name="latitud" type="number" step="any" min="-90" max="90" [(ngModel)]="latitud" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Longitud</mat-label>
+      <input matInput name="longitud" type="number" step="any" min="-180" max="180" [(ngModel)]="longitud" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="ancho">
+      <mat-label>Información de interés</mat-label>
+      <textarea matInput name="informacion" rows="3" maxlength="2000" [(ngModel)]="datos().informacionInteres"></textarea>
+    </mat-form-field>
+    <div class="acciones">
+      <a mat-button routerLink="/barrios">Cancelar</a>
+      <button mat-flat-button type="submit" [disabled]="f.invalid">Guardar</button>
+    </div>
+  </form>
+</mat-card>
+
+@if (id()) {
+  <mat-card class="tarjeta">
+    <div class="barra">
+      <h2>Zonas</h2>
+      <span class="espacio"></span>
+      <button mat-flat-button (click)="editarZona()">Agregar zona</button>
+    </div>
+    @for (z of zonas(); track z.id) {
+      <div class="barra renglon">
+        <span>{{ z.nombre }} ({{ z.polygon.length }} puntos)</span>
+        <span class="espacio"></span>
+        <button mat-button (click)="editarZona(z)">Editar</button>
+        <button mat-button class="peligro" (click)="eliminarZona(z)">Eliminar</button>
+      </div>
+    } @empty {
+      <p>Este barrio todavía no tiene zonas.</p>
+    }
+    @if (zona(); as z) {
+      <form #fz="ngForm" (ngSubmit)="guardarZona()" class="formulario una-columna">
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre de la zona</mat-label>
+          <input matInput name="nombreZona" [ngModel]="z.nombre" (ngModelChange)="zona.set({ id: z.id, nombre: $event, puntos: z.puntos })" required />
+        </mat-form-field>
+        <p>Hacé clic en el mapa para marcar los límites, en orden. También se pueden escribir o corregir abajo.</p>
+        <app-mapa-zona [puntos]="puntosDibujados()" [otras]="otrasZonas()" [centro]="datos().ubicacion ?? null" (agregar)="agregarPunto($event)" />
+        <mat-form-field appearance="outline">
+          <mat-label>Límites: un punto por renglón (latitud, longitud)</mat-label>
+          <textarea matInput name="puntos" rows="5" [ngModel]="z.puntos" (ngModelChange)="escribirPuntos($event)" required placeholder="-34.8801, -57.8802"></textarea>
+        </mat-form-field>
+        @if (errorPuntos()) {
+          <p class="peligro">{{ errorPuntos() }}</p>
+        }
+        <div class="acciones">
+          <button mat-button type="button" (click)="zona.set(null)">Cancelar</button>
+          <button mat-flat-button type="submit" [disabled]="fz.invalid">Guardar zona</button>
+        </div>
+      </form>
+    }
+  </mat-card>
+}

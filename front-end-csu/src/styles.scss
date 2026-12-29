@@ -17,3 +17,111 @@ html {
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* Piezas que se repiten en las pantallas */
+.tarjeta,
+.tarjeta-angosta {
+  padding: 1.5rem;
+  margin: 0 auto 1.5rem;
+  max-width: 960px;
+}
+
+.tarjeta-angosta {
+  max-width: 400px;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+
+  mat-card {
+    padding: 1rem;
+  }
+}
+
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+
+  &.una-columna {
+    grid-template-columns: 1fr;
+  }
+
+  .ancho,
+  .acciones {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    display: grid;
+    gap: 0.5rem;
+  }
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.renglon {
+  border-top: 1px solid #ddd;
+  padding-top: 1rem;
+}
+
+.espacio {
+  flex: 1;
+}
+
+.tabla {
+  overflow-x: auto;
+}
+
+.celda-acciones {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vacio {
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.peligro {
+  color: #b3261e !important;
+}
+
+/* Análisis de encuestas */
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+
+  .acciones {
+    align-items: center;
+  }
+}
+
+.panel {
+  padding: 1rem 0;
+}
+
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 1rem;
+
+  mat-card {
+    padding: 1rem;
+  }
+}

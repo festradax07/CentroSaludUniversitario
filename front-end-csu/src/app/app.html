@@ -1,13 +1,16 @@
 <mat-sidenav-container class="app-container">
-  <mat-sidenav mode="side" opened class="sidenav">
-    <h2 class="menu-title">Menu</h2>
-    <mat-nav-list>
-      <a mat-list-item routerLink="/usuarios">Usuarios</a>
-      <a mat-list-item routerLink="/campanias">Campañas</a>
-      <a mat-list-item routerLink="/jornadas">Jornadas</a>
-      <a mat-list-item routerLink="/encuestadores">Encuestadores</a>
-    </mat-nav-list>
-  </mat-sidenav>
+  @if (auth.usuario()) {
+    <mat-sidenav mode="side" opened class="sidenav">
+      <mat-nav-list>
+        <a mat-list-item routerLink="/" routerLinkActive #inicio="routerLinkActive" [activated]="inicio.isActive" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+        @for (m of menu; track m.ruta) {
+          @if (m.roles.includes(auth.usuario()!.rol)) {
+            <a mat-list-item [routerLink]="m.ruta" routerLinkActive #activa="routerLinkActive" [activated]="activa.isActive">{{ m.texto }}</a>
+          }
+        }
+      </mat-nav-list>
+    </mat-sidenav>
+  }
 
   <mat-sidenav-content>
     <!-- Banner superior -->
@@ -24,6 +27,9 @@
           <strong>Prosecretaría<br />de Salud</strong>
         </div>
         <div class="unlp">UNLP</div>
+        @if (auth.usuario(); as u) {
+          <button mat-button class="salir" (click)="auth.salir()">Salir ({{ u.username }})</button>
+        }
       </div>
     </mat-toolbar>
 
@@ -32,6 +38,3 @@
     </div>
   </mat-sidenav-content>
 </mat-sidenav-container>
-
-
-
