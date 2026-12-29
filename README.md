@@ -65,9 +65,9 @@ docker run --rm -it -u $(id -u):$(id -g) -e HOME=/tmp -e NG_CLI_ANALYTICS=false 
 
 Usa la API de `http://localhost:8088`. Si corre en otro puerto, se cambia en `front-end-csu/src/environments/environment.development.ts`.
 
-**API sin Docker.** Requiere JDK 21, Maven, Tomcat 10.1 y MySQL. Crear la base con `createdb.sql`, compilar con `mvn clean package` y copiar `target/csu-1.0-SNAPSHOT.war` a `webapps/csu.war`. Tomcat necesita las variables `JWT_SECRET` y `ADMIN_PASSWORD`; `DB_URL`, `DB_USER` y `DB_PASSWORD` son opcionales y reemplazan lo que dice `persistence.xml`.
+**API sin Docker.** Requiere JDK 21, Maven, Tomcat 10.1 y MySQL. Crear la base con `create_database.sql`, compilar con `mvn clean package` y copiar `target/csu-1.0-SNAPSHOT.war` a `webapps/csu.war`. Tomcat necesita las variables `JWT_SECRET` y `ADMIN_PASSWORD`; `DB_URL`, `DB_USER` y `DB_PASSWORD` son opcionales y reemplazan lo que dice `persistence.xml`.
 
-Las tablas las crea Hibernate al arrancar. `mysql_schema.sql` es de una versión anterior y no se usa.
+Las tablas las crea Hibernate al arrancar. `create_tables.sql` es de una versión anterior y no se usa.
 
 ## Documentación
 

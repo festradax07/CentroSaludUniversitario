@@ -18,6 +18,15 @@ Registro de lo que se descubre y lo que se implementa, con lo más nuevo arriba.
 | Servlet de pruebas | Pendiente | Todo |
 | Pruebas automáticas | Parcial | El backend no tiene. En el front faltan ejecutar las que necesitan Chrome |
 
+## 2026-12-29: `main` incorporado a la rama
+
+Se trajo a `backend-modelo-y-login` el commit de `main` que faltaba (`7551f51`, de enero), para poder mergear la rama.
+
+- Hubo conflictos en `Campania`, `Encuesta`, `Usuario`, `ExtractorEncuesta` y `CSVHeaderMapping`. En los cinco quedó la versión de la rama, que ya incluía esos cambios.
+- `main` lee el CSV por posición de columna y la rama por nombre ([ADR 0007](adr/0007-csv-por-nombre-de-columna.md)). Se verificó que los 15 campos de la vivienda leen la misma columna en las dos.
+- El script de la base ahora se llama `create_database.sql`.
+- Se repitieron las pruebas de la API con los CSV reales y las de la pantalla de análisis en Firefox.
+
 ## 2026-12-29: análisis para Personal de Salud
 
 ### Qué se implementó
